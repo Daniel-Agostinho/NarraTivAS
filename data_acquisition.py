@@ -86,7 +86,7 @@ def main():
         all_devices.append(new_device)
         figures.append(new_fig)
 
-    video_recorder = VideoRecorder(OUTPUT_PATH, show=True)
+    video_recorder = VideoRecorder(OUTPUT_PATH)
     logger.start()
 
     print("\nPress 1 to start ....\n")
@@ -116,6 +116,7 @@ def main():
     for fig in figures:
         fig.device.stop()
         fig.close()
+    video_recorder.stop_record()
 
     correct_logs(out_folder)
 

@@ -8,14 +8,19 @@ class VideoRecorder:
     def __init__(self, output_folder, show=False):
         self.recording = False
         self.device_idx = 0
-        self.fps = 30
-        self.fourcc = cv2.VideoWriter_fourcc('m', 'p', '4', 'v')
-        self.frame_size = (1280, 720)
+        self.fps = 20
+        self.fourcc = cv2.VideoWriter_fourcc(*'DIVX')   # cv2.VideoWriter_fourcc('m', 'p', '4', 'v')
+
         self.file_name = os.path.join(
             output_folder,
-            f"session_video",
+            f"session_video.mp4",
         )
+
         self.video_capture = cv2.VideoCapture(self.device_idx)
+        width = int(self.video_capture.get(cv2.CAP_PROP_FRAME_WIDTH))
+        height = int(self.video_capture.get(cv2.CAP_PROP_FRAME_HEIGHT))
+        self.frame_size = (width, height)
+
         self.writer = cv2.VideoWriter(self.file_name, self.fourcc, self.fps, self.frame_size)
         self.show = show
 

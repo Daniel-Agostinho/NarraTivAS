@@ -1,36 +1,35 @@
 import os.path
-
+import time
 import cv2
 import threading
 
 
 class VideoRecorder:
-    def __init__(self, output_folder, show=False):
+    def __init__(self, output_folder):
         self.recording = False
         self.device_idx = 0
-        self.fps = 20
-        self.fourcc = cv2.VideoWriter_fourcc(*'DIVX')   # cv2.VideoWriter_fourcc('m', 'p', '4', 'v')
+        self.fps = 30
+        self.fourcc = cv2.VideoWriter_fourcc(*'MJPG')   # cv2.VideoWriter_fourcc('m', 'p', '4', 'v')
 
         self.file_name = os.path.join(
             output_folder,
-            f"session_video.mp4",
+            f"session_video.avi",
         )
 
         self.video_capture = cv2.VideoCapture(self.device_idx)
         width = int(self.video_capture.get(cv2.CAP_PROP_FRAME_WIDTH))
         height = int(self.video_capture.get(cv2.CAP_PROP_FRAME_HEIGHT))
         self.frame_size = (width, height)
-
         self.writer = cv2.VideoWriter(self.file_name, self.fourcc, self.fps, self.frame_size)
-        self.show = show
+
+        self.number_of_frames = 1
 
     def record(self):
         while self.recording:
             ret, frame = self.video_capture.read()
-            if ret:
-                self.writer.write(frame)
-                if self.show:
-                    cv2.imshow("Video", frame)
+            self.writer.write(frame)
+            self.number_of_frames += 1
+            time.sleep(1 / self.fps)
 
     def stop_record(self):
         self.recording = False
@@ -39,6 +38,7 @@ class VideoRecorder:
         cv2.destroyAllWindows()
 
     def start(self):
+        self.recording = True
         video_thread = threading.Thread(target=self.record)
         video_thread.setDaemon(True)
         video_thread.start()

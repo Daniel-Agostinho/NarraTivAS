@@ -14,6 +14,8 @@ from plots.my_plots import Figures
 from utils.loggers import Logger
 from utils.utils import correct_logs
 from recording.video import VideoRecorder
+from recording.audio import AudioRecorder
+
 
 '''
 Script for recording EDA and PPG signals using one or more Bitalino devices
@@ -87,6 +89,7 @@ def main():
         figures.append(new_fig)
 
     video_recorder = VideoRecorder(OUTPUT_PATH)
+    audio_recorder = AudioRecorder(OUTPUT_PATH)
     logger.start()
 
     print("\nPress 1 to start ....\n")
@@ -102,7 +105,7 @@ def main():
                             device.start()
 
                         video_recorder.start()
-                        # Add Camera and audio
+                        audio_recorder.start()
                         break
 
                 except AttributeError:
@@ -116,7 +119,9 @@ def main():
     for fig in figures:
         fig.device.stop()
         fig.close()
+
     video_recorder.stop_record()
+    audio_recorder.stop_record()
 
     correct_logs(out_folder)
 

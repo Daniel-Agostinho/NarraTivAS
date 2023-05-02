@@ -31,9 +31,6 @@ class VideoRecorder:
             self.writer.write(frame)
             self.number_of_frames += 1
 
-            if not self.recording:
-                break
-
     def stop_record(self):
         self.recording = False
         self.video_capture.release()

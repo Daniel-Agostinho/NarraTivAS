@@ -34,7 +34,7 @@ class AudioRecorder:
             if not self.recording:
                 break
 
-    def stop(self):
+    def stop_record(self):
         if self.recording:
             self.recording = False
             self.stream.stop_stream()

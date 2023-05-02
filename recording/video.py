@@ -21,15 +21,18 @@ class VideoRecorder:
         height = int(self.video_capture.get(cv2.CAP_PROP_FRAME_HEIGHT))
         self.frame_size = (width, height)
         self.writer = cv2.VideoWriter(self.file_name, self.fourcc, self.fps, self.frame_size)
-
+        self.starting_time = None
         self.number_of_frames = 1
 
     def record(self):
+        self.starting_time = time.time()
         while self.recording:
             ret, frame = self.video_capture.read()
             self.writer.write(frame)
             self.number_of_frames += 1
-            time.sleep(1 / self.fps)
+
+            if not self.recording:
+                break
 
     def stop_record(self):
         self.recording = False

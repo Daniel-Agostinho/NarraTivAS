@@ -133,6 +133,9 @@ class Controller:
                     if trigger == "2":
                         for device in self.devices:
                             device.stop()
+
+                        self.video_recorder.stop()
+                        self.audio_recorder.stop()
                         recording = False
 
         print("Fim da Sessão")

@@ -15,6 +15,7 @@ class RecordingDevice:
         self.ppg = []
         self.output_folder = output_folder
         self.recording = True
+        self.signal_thread = None
 
         if not os.path.isdir(output_folder):
             os.makedirs(output_folder)
@@ -26,10 +27,10 @@ class RecordingDevice:
             self.eda.extend(eda.tolist())
             self.ppg.extend(r[:, -1].tolist())
             self.save_data(eda.tolist(), r[:, -1].tolist())
-        return None
 
     def stop(self):
         self.recording = False
+        self.signal_thread.join(5)
         self.device.stop()
 
     def save_data(self, eda, ppg):
@@ -52,9 +53,8 @@ class RecordingDevice:
 
     def start(self):
         self.device.start(self.samplingRate, self.acqChannel)
-        signal_thread = threading.Thread(target=self.record)
-        signal_thread.setDaemon(True)
-        signal_thread.start()
+        self.signal_thread = threading.Thread(target=self.record)
+        self.signal_thread.start()
 
 
 if __name__ == '__main__':

@@ -23,6 +23,7 @@ class VideoRecorder:
         self.writer = cv2.VideoWriter(self.file_name, self.fourcc, self.fps, self.frame_size)
         self.starting_time = None
         self.number_of_frames = 1
+        self.video_thread = None
 
     def record(self):
         self.starting_time = time.time()
@@ -33,15 +34,15 @@ class VideoRecorder:
 
     def stop_record(self):
         self.recording = False
+        self.video_thread.join(5)
         self.video_capture.release()
         self.writer.release()
         cv2.destroyAllWindows()
 
     def start(self):
         self.recording = True
-        video_thread = threading.Thread(target=self.record)
-        video_thread.setDaemon(True)
-        video_thread.start()
+        self.video_thread = threading.Thread(target=self.record)
+        self.video_thread.start()
 
 
 if __name__ == '__main__':

@@ -2,6 +2,7 @@
 import datetime as dt
 import os
 import time
+import json
 
 # Third party imports
 import matplotlib.pyplot as plt
@@ -35,6 +36,7 @@ class Controller:
         #self.video_recorder = VideoRecorder(self.out_data_path)
         #self.audio_recorder = AudioRecorder(self.out_data_path)
         self.initialization()
+        self.save_session_parameters()
 
     def initialization(self):
 
@@ -134,6 +136,21 @@ class Controller:
                         recording = False
 
         print("Fim da Sessão")
+
+    def save_session_parameters(self):
+        out_file = os.path.join(
+            self.session_folder,
+            "session_parameters.json",
+        )
+
+        data_out = {
+            "session_id": self.session_id,
+            "sampling_rate": self.sampling_rate,
+            "channels": self.acq_channels,
+        }
+
+        with open(out_file, "w") as file:
+            json.dump(data_out, file)
 
 
 if __name__ == '__main__':

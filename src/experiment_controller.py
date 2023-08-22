@@ -1,0 +1,140 @@
+# Built in imports
+import datetime as dt
+import os
+import time
+
+# Third party imports
+import matplotlib.pyplot as plt
+from pynput import keyboard
+
+# My imports
+from signals.data_recording import RecordingDevice
+from plots.my_plots import Figures
+from recording.video import VideoRecorder
+from recording.audio import AudioRecorder
+from utils.loggers import Logger
+
+
+class Controller:
+    def __init__(self, acq_channels=None):
+
+        if acq_channels is None:
+            acq_channels = [2, 5]
+
+        self.out_data_path = os.path.join(
+            "data",
+            dt.date.today().strftime("%d_%m_%Y"),
+        )
+
+        self.session_id = None
+        self.acq_channels = acq_channels
+        self.sampling_rate = None
+        self.devices = None
+        self.session_folder = None
+        self.logger = None
+        #self.video_recorder = VideoRecorder(self.out_data_path)
+        #self.audio_recorder = AudioRecorder(self.out_data_path)
+        self.initialization()
+
+    def initialization(self):
+
+        welcome_phrase = ''' 
+            ##############################
+            #                            #
+            #          Projeto           #
+            #         NarraTivAS         #
+            #                            #
+            ##############################
+            '''
+        print(welcome_phrase)
+
+        sampling_rates = {10, 100, 1000}
+
+        print("Nova sessão\n")
+        self.session_id = input("ID da Sessão: ")
+        self.session_folder = os.path.join(self.out_data_path, self.session_id)
+        self.logger = Logger(self.session_folder)
+        print("\n*****Configuração dos dispositivos*****\n")
+        sample_rate = int(input("Escolha o sample rate [10, 100, 1000]: "))
+
+        while sample_rate not in sampling_rates:
+            print("Frequencias suportadas são apenas [10, 100, 1000]")
+            sample_rate = int(input("Escolha o sample rate [10, 100, 1000]: "))
+
+        self.sampling_rate = sample_rate
+        number_of_devices = int(input("Introduza o número de dispositivos: "))
+
+        for i in range(number_of_devices):
+            print(f"\nConfigurar dispositivo {i + 1}")
+            device_id = input(f"Introduza o id do {i + 1} device: ")
+            device_name = input(f"Introduza o nome do dispositivo: ")
+
+            new_device = RecordingDevice(device_name, device_id, self.acq_channels, self.sampling_rate,
+                                         self.session_folder)
+
+            if self.devices is None:
+                self.devices = [new_device]
+
+            else:
+                self.devices.append(new_device)
+
+    def baseline(self):
+        plt.ion()
+        list_of_figures = [Figures(device) for device in self.devices]
+
+        print("Baseline começa em 3 segundos")
+
+        for eta in range(3, 0, -1):
+            print(f"Vai começar em {eta} segundos")
+            time.sleep(1)
+
+        # Starting all data acquisitions
+        self.logger.log_trigger(0)
+        for device in self.devices:
+            device.start()
+
+        #self.video_recorder.start()
+        #self.audio_recorder.start()
+
+        while True:
+            for figure in list_of_figures:
+                figure.update()
+
+            with keyboard.Events() as events:
+                event = events.get(1)
+                if isinstance(event, keyboard.Events.Press):
+                    try:
+                        event_name = event.key.char
+                        if event_name == "1":
+                            self.logger.log_trigger(1)
+                            for figure in list_of_figures:
+                                figure.close()
+                            break
+
+                    except AttributeError:
+                        print("Invalid command")
+
+        print("Fim Baseline")
+
+    def session_recording(self):
+        print("Inicio da Sessão")
+        recording = True
+
+        while recording:
+            with keyboard.Events() as events:
+                event = events.get(1)
+                if self.logger.valid_event(event):
+                    trigger = event.key.char
+                    print(f"Evento: {trigger}")
+                    self.logger.log_trigger(trigger)
+
+                    if trigger == "2":
+                        for device in self.devices:
+                            device.stop()
+                        recording = False
+
+        print("Fim da Sessão")
+
+
+if __name__ == '__main__':
+    pass

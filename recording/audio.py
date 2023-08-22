@@ -24,6 +24,7 @@ class AudioRecorder:
                                       input=True,
                                       frames_per_buffer=self.frames_per_buffer)
         self.audio_frames = []
+        self.audio_thread = None
 
     def record(self):
         self.recording = True
@@ -48,9 +49,8 @@ class AudioRecorder:
             waveFile.close()
 
     def start(self):
-        audio_thread = threading.Thread(target=self.record)
-        audio_thread.setDaemon(True)
-        audio_thread.start()
+        self.audio_thread = threading.Thread(target=self.record)
+        self.audio_thread.start()
 
 
 if __name__ == '__main__':

@@ -121,7 +121,7 @@ class AVrecorder:
         print("aqui")
         if abs(recorded_fps - self.video_recorder.fps) >= 0.01:
             print("Re-encoding")
-            cmd = f"ffmpeg -r {str(recorded_fps)} -i {self.audio_recorder.file_name} " \
+            cmd = f"ffmpeg -r {str(recorded_fps)} -i {self.video_recorder.file_name} " \
                   f"-pix_fmt yuv420p -r {self.video_recorder.fps} {os.path.join(self.out_folder, 'temp_video2.avi')}"
             subprocess.call(cmd, shell=True)
 

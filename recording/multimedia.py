@@ -22,6 +22,7 @@ class VideoRecorder:
         self.video_capture = cv2.VideoCapture(self.device_idx)
         width = int(self.video_capture.get(cv2.CAP_PROP_FRAME_WIDTH))
         height = int(self.video_capture.get(cv2.CAP_PROP_FRAME_HEIGHT))
+        self.size = f"{width}x{height}"
         self.frame_size = (width, height)
         self.writer = cv2.VideoWriter(self.file_name, self.fourcc, self.fps, self.frame_size)
         self.starting_time = time.time()
@@ -122,19 +123,20 @@ class AVrecorder:
         if abs(recorded_fps - self.video_recorder.fps) >= 0.01:
             print("Re-encoding")
             cmd = f"ffmpeg -r {str(recorded_fps)} -i {self.video_recorder.file_name} " \
-                  f"-pix_fmt yuv420p -r {self.video_recorder.fps} {os.path.join(self.out_folder, 'temp_video2.avi')}"
+                  f"-pix_fmt yuv420p -r {self.video_recorder.fps} " \
+                  f"-vf scale={self.video_recorder.size} {os.path.join(self.out_folder, 'temp_video2.avi')}"
             subprocess.call(cmd, shell=True)
 
             print("Muxing")
             cmd = f"ffmpeg -y -ac 2 -channel_layout stereo -i {self.audio_recorder.file_name} " \
                   f"-i {os.path.join(self.out_folder, 'temp_video2.avi')} -pix_fmt yuv420p " \
-                  f"{os.path.join(self.out_folder, 'session_recoder.avi')}"
+                  f"-vf scale={self.video_recorder.size} {os.path.join(self.out_folder, 'session_recoder.avi')}"
             subprocess.call(cmd, shell=True)
 
         else:
             print("Normal recording\nMuxing")
             cmd = f"ffmpeg -y -ac 2 -channel_layout stereo -i {self.audio_recorder.file_name} " \
-                  f"-i {self.video_recorder.file_name} -pix_fmt yuv420p " \
+                  f"-i {self.video_recorder.file_name} -pix_fmt yuv420p -vf scale={self.video_recorder.size}" \
                   f"{os.path.join(self.out_folder, 'session_recoder.avi')}"
             subprocess.call(cmd, shell=True)
             print("..")

@@ -30,13 +30,13 @@ class VideoRecorder:
         self.video_thread = None
 
         self.trigger = None
-        self.trigger_cooldown = self.fps * 5
+        self.trigger_cooldown = self.fps * 3
 
     def record(self):
         while self.recording:
             ret, frame = self.video_capture.read()
             if self.trigger is not None:
-                cv2.putText(frame, str(self.trigger), (100, 50), cv2.FONT_HERSHEY_SIMPLEX, 4, (255, 50, 50), 4)
+                cv2.putText(frame, str(self.trigger), (100, 100), cv2.FONT_HERSHEY_SIMPLEX, 1, (255, 50, 50), 4)
                 if self.trigger_cooldown > 0:
                     self.trigger_cooldown -= 1
                 else:

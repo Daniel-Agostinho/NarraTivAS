@@ -11,7 +11,7 @@ from pynput import keyboard
 # My imports
 from signals.data_recording import RecordingDevice
 from plots.my_plots import Figures
-from recording.multimedia import VideoRecorder, AudioRecorder, AVrecorder
+from recording.multimedia import AVrecorder
 from utils.loggers import Logger
 
 
@@ -93,12 +93,7 @@ class Controller:
         for device in self.devices:
             device.start()
 
-        #self.video_recorder = VideoRecorder(self.session_folder)
-        #self.audio_recorder = AudioRecorder(self.session_folder)
-#
-        #self.audio_recorder.start()
-        #self.video_recorder.start()
-        self.avrecorder = AudioRecorder(self.session_folder)
+        self.avrecorder = AVrecorder(self.session_folder)
         self.avrecorder.start()
 
         print("Carregue em 1 para começar a sessão.")
@@ -139,8 +134,6 @@ class Controller:
                         for device in self.devices:
                             device.stop()
 
-                        #self.video_recorder.stop()
-                        #self.audio_recorder.stop()
                         self.avrecorder.stop()
                         recording = False
 

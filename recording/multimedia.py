@@ -139,6 +139,13 @@ class AVrecorder:
             subprocess.call(cmd, shell=True)
             print("..")
 
+    def clean_up(self):
+        if os.path.isfile(os.path.join(self.out_folder, 'temp_video2.avi')):
+            os.remove(os.path.join(self.out_folder, 'temp_video2.avi'))
+
+        os.remove(self.video_recorder.file_name)
+        os.remove(self.audio_recorder.file_name)
+
 
 if __name__ == '__main__':
     pass

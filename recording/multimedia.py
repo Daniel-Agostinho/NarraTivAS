@@ -36,7 +36,7 @@ class VideoRecorder:
         while self.recording:
             ret, frame = self.video_capture.read()
             if self.trigger is not None:
-                cv2.putText(frame, str(self.trigger), (100, 100), cv2.FONT_HERSHEY_SIMPLEX, 1, (255, 50, 50), 4)
+                cv2.putText(frame, str(self.trigger), (100, 100), cv2.FONT_HERSHEY_SIMPLEX, 2, (255, 50, 50), 4)
                 if self.trigger_cooldown > 0:
                     self.trigger_cooldown -= 1
                 else:

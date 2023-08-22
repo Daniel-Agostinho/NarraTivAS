@@ -118,7 +118,7 @@ class AVrecorder:
         recorded_fps = number_of_video_frames / elapsed_time
 
         self.video_recorder.stop()
-
+        print("aqui")
         if abs(recorded_fps - self.video_recorder.fps) >= 0.01:
             print("Re-encoding")
             cmd = f"ffmpeg -r {str(recorded_fps)} -i {self.audio_recorder.file_name} " \

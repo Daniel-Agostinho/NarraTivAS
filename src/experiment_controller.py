@@ -138,6 +138,7 @@ class Controller:
                         recording = False
 
         print("Fim da Sessão")
+        self.avrecorder.clean_up()
 
     def save_session_parameters(self):
         out_file = os.path.join(

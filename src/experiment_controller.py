@@ -33,8 +33,8 @@ class Controller:
         self.devices = None
         self.session_folder = None
         self.logger = None
-        #self.video_recorder = VideoRecorder(self.out_data_path)
-        #self.audio_recorder = AudioRecorder(self.out_data_path)
+        self.video_recorder = VideoRecorder(self.out_data_path)
+        self.audio_recorder = AudioRecorder(self.out_data_path)
         self.initialization()
         self.save_session_parameters()
 
@@ -95,8 +95,8 @@ class Controller:
         for device in self.devices:
             device.start()
 
-        #self.video_recorder.start()
-        #self.audio_recorder.start()
+        self.video_recorder.start()
+        self.audio_recorder.start()
 
         while True:
             for figure in list_of_figures:
@@ -119,7 +119,7 @@ class Controller:
         print("Fim Baseline")
 
     def session_recording(self):
-        print("Inicio da Sessão")
+        print("\nInicio da Sessão")
         recording = True
 
         while recording:

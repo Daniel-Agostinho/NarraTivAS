@@ -109,7 +109,7 @@ class Controller:
                         event_name = event.key.char
                         if event_name == "1":
                             self.logger.log_trigger(1)
-                            self.avrecorder.video_recorder.trigger(1)
+                            self.avrecorder.video_recorder.trigger = 1
                             for figure in list_of_figures:
                                 figure.close()
                             break
@@ -130,7 +130,7 @@ class Controller:
                     trigger = event.key.char
                     print(f"Evento: {trigger}")
                     self.logger.log_trigger(trigger)
-                    self.avrecorder.video_recorder.trigger(trigger)
+                    self.avrecorder.video_recorder.trigger = trigger
 
                     if trigger == "2":
                         for device in self.devices:

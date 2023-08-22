@@ -33,10 +33,10 @@ class Controller:
         self.devices = None
         self.session_folder = None
         self.logger = None
-        self.video_recorder = VideoRecorder(self.out_data_path)
-        self.audio_recorder = AudioRecorder(self.out_data_path)
         self.initialization()
         self.save_session_parameters()
+        self.video_recorder = VideoRecorder(self.session_folder)
+        self.audio_recorder = AudioRecorder(self.session_folder)
 
     def initialization(self):
 

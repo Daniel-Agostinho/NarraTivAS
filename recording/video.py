@@ -34,10 +34,10 @@ class VideoRecorder:
 
     def stop_record(self):
         self.recording = False
-        self.video_thread.join(5)
         self.video_capture.release()
         self.writer.release()
         cv2.destroyAllWindows()
+        self.video_thread.join(5)
 
     def start(self):
         self.recording = True

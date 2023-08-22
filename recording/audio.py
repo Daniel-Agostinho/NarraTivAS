@@ -38,7 +38,6 @@ class AudioRecorder:
     def stop_record(self):
         if self.recording:
             self.recording = False
-            self.audio_thread.join(5)
             self.stream.stop_stream()
             self.stream.close()
             self.audio.terminate()
@@ -48,6 +47,7 @@ class AudioRecorder:
             waveFile.setframerate(self.rate)
             waveFile.writeframes(b''.join(self.audio_frames))
             waveFile.close()
+            self.audio_thread.join(5)
 
     def start(self):
         self.audio_thread = threading.Thread(target=self.record)

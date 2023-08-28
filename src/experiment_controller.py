@@ -30,7 +30,7 @@ class Controller:
         self.session_id = None
         self.acq_channels = acq_channels
         self.sampling_rate = None
-        self.devices = None
+        self.devices = []
         self.session_folder = None
         self.logger = None
         self.initialization()
@@ -81,24 +81,22 @@ class Controller:
                 print("O numero de dispositivos deve ser um numero inteiro (1, 2, 3, ...)")
                 number_of_devices = str(input("Introduza o número de dispositivos: "))
 
-        for i in range(number_of_devices):
-            print(f"\nConfigurar dispositivo {i + 1}")
-            device_id = input(f"Introduza o id do {i + 1} device: ")
+        current_device_id = 1
+
+        while len(self.devices) != number_of_devices:
+            print(f"\nConfigurar dispositivo {current_device_id}")
+            device_id = input(f"Introduza o id do {current_device_id} device: ")
             device_name = input(f"Introduza o nome do dispositivo: ")
 
             try:
                 new_device = RecordingDevice(device_name, device_id, self.acq_channels, self.sampling_rate,
                                              self.session_folder)
 
-                if self.devices is None:
-                    self.devices = [new_device]
-
-                else:
-                    self.devices.append(new_device)
+                self.devices.append(new_device)
+                current_device_id += 1
 
             except Exception:
                 print("Não foi possivel estabelecer esta ligação!\nTente outra vez.")
-                number_of_devices += 1
 
     def baseline(self):
         plt.ion()

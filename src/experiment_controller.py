@@ -94,17 +94,12 @@ class Controller:
         self.avrecorder = AVrecorder(self.session_folder)
 
         self.avrecorder.start()
-        self.start_devices()
-
-        #for device in self.devices:
-        #    device.start()
+        map(lambda x: x.start(), self.devices)
 
         print("Carregue em 1 para começar a sessão.")
 
         while True:
-            for figure in list_of_figures:
-                figure.update()
-
+            map(lambda fig: fig.update(), list_of_figures)
             with keyboard.Events() as events:
                 event = events.get(1)
                 if isinstance(event, keyboard.Events.Press):
@@ -113,12 +108,8 @@ class Controller:
                         if event_name == "1":
                             self.logger.log_trigger(1)
                             self.avrecorder.video_recorder.trigger = 1
-
-                            for device in self.devices:
-                                device.trigger = 1
-
-                            for figure in list_of_figures:
-                                figure.close()
+                            map(lambda device: device.set_trigger(1), self.devices)
+                            map(lambda fig: fig.close(), list_of_figures)
                             break
 
                     except AttributeError:
@@ -137,12 +128,11 @@ class Controller:
                     trigger = event.key.char
                     print(f"Evento: {trigger}")
                     self.logger.log_trigger(trigger)
+                    map(lambda x: x.set_trigger(trigger), self.devices)
 
                     if trigger == "2":
-                        for device in self.devices:
-                            device.trigger = 2
-                            device.stop()
-
+                        map(lambda x: x.set_trigger(2), self.devices)
+                        map(lambda x: x.stop(), self.devices)
                         self.avrecorder.stop()
                         recording = False
 
@@ -163,14 +153,6 @@ class Controller:
 
         with open(out_file, "w") as file:
             json.dump(data_out, file)
-
-    def start_devices(self):
-        def start_all_devices():
-            for device in self.devices:
-                device.start()
-
-        start_thread = threading.Thread(target=start_all_devices)
-        start_thread.start()
 
 
 if __name__ == '__main__':

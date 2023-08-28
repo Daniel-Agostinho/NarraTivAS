@@ -46,12 +46,9 @@ class RecordingDevice:
                 file.write(f"EDA\tPPG\tTrigger\n")
 
             for eda, ppg in zip(eda, ppg):
-                if self.trigger is None:
-                    file.write(f"{eda}\t{ppg}\t{0}\n")
-                else:
-                    file.write(f"{eda}\t{ppg}\t{self.trigger}\n")
+                file.write(f"{eda}\t{ppg}\t{self.trigger}\n")
 
-        self.trigger = None
+        self.trigger = 0
 
     @staticmethod
     def convert_units(data):
@@ -62,6 +59,9 @@ class RecordingDevice:
         self.device.start(self.samplingRate, self.acqChannel)
         self.signal_thread = threading.Thread(target=self.record)
         self.signal_thread.start()
+
+    def set_trigger(self, trigger):
+        self.trigger = trigger
 
 
 if __name__ == '__main__':

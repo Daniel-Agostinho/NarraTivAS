@@ -63,15 +63,15 @@ class Controller:
                 sample_rate = int(sample_rate)
 
                 if sample_rate not in sampling_rates:
-                    print("Frequencias suportadas são apenas [10, 100, 1000]")
+                    print("\nFrequencias suportadas são apenas [10, 100, 1000]")
                     sample_rate = str(input("Escolha o sample rate [10, 100, 1000]: "))
 
             except ValueError:
-                print("Frequencias suportadas são apenas [10, 100, 1000]")
+                print("\nFrequencias suportadas são apenas [10, 100, 1000]")
                 sample_rate = str(input("Escolha o sample rate [10, 100, 1000]: "))
 
         self.sampling_rate = sample_rate
-        number_of_devices = str(input("Introduza o número de dispositivos: "))
+        number_of_devices = str(input("\nIntroduza o número de dispositivos: "))
 
         while not isinstance(number_of_devices, int):
             try:
@@ -96,7 +96,7 @@ class Controller:
                 current_device_id += 1
 
             except Exception:
-                print("Não foi possivel estabelecer esta ligação!\nTente outra vez.")
+                print("\nNão foi possivel estabelecer esta ligação!\nTente outra vez.")
 
     def baseline(self):
         plt.ion()

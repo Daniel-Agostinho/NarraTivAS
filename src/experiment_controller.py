@@ -56,28 +56,46 @@ class Controller:
         self.session_folder = os.path.join(self.out_data_path, self.session_id)
         self.logger = Logger(self.session_folder)
         print("\n*****Configuração dos dispositivos*****\n")
-        sample_rate = int(input("Escolha o sample rate [10, 100, 1000]: "))
+        sample_rate = str(input("Escolha o sample rate [10, 100, 1000]: "))
 
         while sample_rate not in sampling_rates:
-            print("Frequencias suportadas são apenas [10, 100, 1000]")
-            sample_rate = int(input("Escolha o sample rate [10, 100, 1000]: "))
+            try:
+                sample_rate = int(sample_rate)
+                print("Frequencias suportadas são apenas [10, 100, 1000]")
+                sample_rate = int(input("Escolha o sample rate [10, 100, 1000]: "))
+
+            except ValueError:
+                print("Sample rate tem de ser um número destes [10, 100, 1000]")
 
         self.sampling_rate = sample_rate
-        number_of_devices = int(input("Introduza o número de dispositivos: "))
+        number_of_devices = str(input("Introduza o número de dispositivos: "))
+
+        while not isinstance(number_of_devices, int):
+            try:
+                number_of_devices = int(number_of_devices)
+
+            except ValueError:
+                print("O numero de dispositivos deve ser um numero inteiro (1, 2, 3, ...)")
+                number_of_devices = str(input("Introduza o número de dispositivos: "))
 
         for i in range(number_of_devices):
             print(f"\nConfigurar dispositivo {i + 1}")
             device_id = input(f"Introduza o id do {i + 1} device: ")
             device_name = input(f"Introduza o nome do dispositivo: ")
 
-            new_device = RecordingDevice(device_name, device_id, self.acq_channels, self.sampling_rate,
-                                         self.session_folder)
+            try:
+                new_device = RecordingDevice(device_name, device_id, self.acq_channels, self.sampling_rate,
+                                             self.session_folder)
 
-            if self.devices is None:
-                self.devices = [new_device]
+                if self.devices is None:
+                    self.devices = [new_device]
 
-            else:
-                self.devices.append(new_device)
+                else:
+                    self.devices.append(new_device)
+
+            except Exception:
+                print("Não foi possivel estabelecer esta ligação!\nTente outra vez.")
+                number_of_devices += 1
 
     def baseline(self):
         plt.ion()
@@ -90,12 +108,12 @@ class Controller:
             time.sleep(1)
 
         # Starting all data acquisitions
-        self.logger.log_trigger(0)
         self.avrecorder = AVrecorder(self.session_folder)
-
+        self.logger.log_trigger(0)
         self.avrecorder.start()
-        #self.start_devices()
         [device.start() for device in self.devices]
+
+        # self.start_devices()
         print("Carregue em 1 para começar a sessão.")
 
         while True:
@@ -158,6 +176,7 @@ class Controller:
         with open(out_file, "w") as file:
             json.dump(data_out, file)
 
+    # To further test later if necessary
     def start_devices(self):
         def start_all_devices():
             for device in self.devices:

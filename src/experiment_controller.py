@@ -64,7 +64,7 @@ class Controller:
 
                 if sample_rate not in sampling_rates:
                     print("Frequencias suportadas são apenas [10, 100, 1000]")
-                    sample_rate = None
+                    sample_rate = str(input("Escolha o sample rate [10, 100, 1000]: "))
 
             except ValueError:
                 print("Frequencias suportadas são apenas [10, 100, 1000]")

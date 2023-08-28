@@ -94,7 +94,8 @@ class Controller:
         self.avrecorder = AVrecorder(self.session_folder)
 
         self.avrecorder.start()
-        self.start_devices()
+        #self.start_devices()
+        [device.start() for device in self.devices]
         print("Carregue em 1 para começar a sessão.")
 
         while True:
@@ -131,12 +132,11 @@ class Controller:
                     trigger = event.key.char
                     print(f"Evento: {trigger}")
                     self.logger.log_trigger(trigger)
+                    [device.set_trigger(trigger) for device in self.devices]
 
                     if trigger == "2":
                         [device.set_trigger(2) for device in self.devices]
-                        for device in self.devices:
-                            device.stop()
-
+                        [device.stop() for device in self.devices]
                         self.avrecorder.stop()
                         recording = False
 

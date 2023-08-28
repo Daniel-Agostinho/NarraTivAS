@@ -16,6 +16,7 @@ class RecordingDevice:
         self.output_folder = output_folder
         self.recording = True
         self.signal_thread = None
+        self.trigger = None
 
         if not os.path.isdir(output_folder):
             os.makedirs(output_folder)
@@ -26,14 +27,22 @@ class RecordingDevice:
             eda = self.convert_units(r[:, -2])
             self.eda.extend(eda.tolist())
             self.ppg.extend(r[:, -1].tolist())
-            self.save_data(eda.tolist(), r[:, -1].tolist())
+
+            if self.trigger is not None:
+                trigger = np.ones((1, self.nSamples)) * self.trigger
+                self.trigger = None
+
+            else:
+                trigger = np.zeros((1, self.nSamples))
+
+            self.save_data(eda.tolist(), r[:, -1].tolist(), trigger.tolist())
 
     def stop(self):
         self.recording = False
         self.signal_thread.join(5)
         self.device.stop()
 
-    def save_data(self, eda, ppg):
+    def save_data(self, eda, ppg, trigger):
         out_file = os.path.join(
             self.output_folder,
             f"{self.name}.txt"
@@ -42,9 +51,9 @@ class RecordingDevice:
         file_exist = os.path.isfile(out_file)
         with open(out_file, "a") as file:
             if not file_exist:
-                file.write(f"EDA    PPG\n")
-            for eda, ppg in zip(eda, ppg):
-                file.write(f"{eda}  {ppg}\n")
+                file.write(f"EDA\tPPG\tTrigger\n")
+            for eda, ppg in zip(eda, ppg, trigger):
+                file.write(f"{eda}\t{ppg}\tTrigger\n")
 
     @staticmethod
     def convert_units(data):

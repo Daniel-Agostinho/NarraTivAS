@@ -91,9 +91,10 @@ class Controller:
 
         # Starting all data acquisitions
         self.logger.log_trigger(0)
-        self.start_devices()
         self.avrecorder = AVrecorder(self.session_folder)
+
         self.avrecorder.start()
+        self.start_devices()
 
         #for device in self.devices:
         #    device.start()
@@ -112,6 +113,9 @@ class Controller:
                         if event_name == "1":
                             self.logger.log_trigger(1)
                             self.avrecorder.video_recorder.trigger = 1
+
+                            for device in self.devices:
+                                device.trigger = 1
 
                             for figure in list_of_figures:
                                 figure.close()
@@ -136,6 +140,7 @@ class Controller:
 
                     if trigger == "2":
                         for device in self.devices:
+                            device.trigger = 2
                             device.stop()
 
                         self.avrecorder.stop()

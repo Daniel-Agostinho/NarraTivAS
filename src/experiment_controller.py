@@ -3,6 +3,7 @@ import datetime as dt
 import os
 import time
 import json
+import threading
 
 # Third party imports
 import matplotlib.pyplot as plt
@@ -90,11 +91,12 @@ class Controller:
 
         # Starting all data acquisitions
         self.logger.log_trigger(0)
-        for device in self.devices:
-            device.start()
-
+        self.start_devices()
         self.avrecorder = AVrecorder(self.session_folder)
         self.avrecorder.start()
+
+        #for device in self.devices:
+        #    device.start()
 
         print("Carregue em 1 para começar a sessão.")
 
@@ -156,6 +158,14 @@ class Controller:
 
         with open(out_file, "w") as file:
             json.dump(data_out, file)
+
+    def start_devices(self):
+        def start_all_devices():
+            for device in self.devices:
+                device.start()
+
+        start_thread = threading.Thread(target=start_all_devices)
+        start_thread.start()
 
 
 if __name__ == '__main__':

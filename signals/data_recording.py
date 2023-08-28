@@ -16,7 +16,7 @@ class RecordingDevice:
         self.output_folder = output_folder
         self.recording = True
         self.signal_thread = None
-        self.trigger = None
+        self.trigger = 0
 
         if not os.path.isdir(output_folder):
             os.makedirs(output_folder)

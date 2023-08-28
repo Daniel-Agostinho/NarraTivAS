@@ -102,7 +102,7 @@ class Controller:
         plt.ion()
         list_of_figures = [Figures(device) for device in self.devices]
 
-        print("Baseline começa em 3 segundos")
+        print("\n\nBaseline começa em 3 segundos")
 
         for eta in range(3, 0, -1):
             print(f"Vai começar em {eta} segundos")

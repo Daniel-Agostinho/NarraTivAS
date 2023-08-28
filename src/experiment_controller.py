@@ -91,12 +91,12 @@ class Controller:
 
         # Starting all data acquisitions
         self.logger.log_trigger(0)
-        # self.start_devices()
+        self.start_devices()
         self.avrecorder = AVrecorder(self.session_folder)
         self.avrecorder.start()
 
-        for device in self.devices:
-            device.start()
+        #for device in self.devices:
+        #    device.start()
 
         print("Carregue em 1 para começar a sessão.")
 

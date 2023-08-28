@@ -58,9 +58,13 @@ class Controller:
         print("\n*****Configuração dos dispositivos*****\n")
         sample_rate = str(input("Escolha o sample rate [10, 100, 1000]: "))
 
-        while sample_rate not in sampling_rates and not isinstance(sample_rate, int):
+        while not isinstance(sample_rate, int):
             try:
                 sample_rate = int(sample_rate)
+
+                if sample_rate not in sampling_rates:
+                    print("Frequencias suportadas são apenas [10, 100, 1000]")
+                    sample_rate = None
 
             except ValueError:
                 print("Frequencias suportadas são apenas [10, 100, 1000]")

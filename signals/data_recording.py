@@ -42,7 +42,7 @@ class RecordingDevice:
         self.signal_thread.join(5)
         self.device.stop()
 
-    def save_data(self, eda, ppg, trigger):
+    def save_data(self, eda, ppg, triggers):
         out_file = os.path.join(
             self.output_folder,
             f"{self.name}.txt"
@@ -52,8 +52,8 @@ class RecordingDevice:
         with open(out_file, "a") as file:
             if not file_exist:
                 file.write(f"EDA\tPPG\tTrigger\n")
-            for eda, ppg in zip(eda, ppg, trigger):
-                file.write(f"{eda}\t{ppg}\tTrigger\n")
+            for eda, ppg, trigger in zip(eda, ppg, triggers):
+                file.write(f"{eda}\t{ppg}\t{trigger}\n")
 
     @staticmethod
     def convert_units(data):

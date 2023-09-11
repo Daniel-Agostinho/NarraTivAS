@@ -20,7 +20,7 @@ class Controller:
     def __init__(self, acq_channels=None):
 
         if acq_channels is None:
-            acq_channels = [2, 5]
+            acq_channels = [0, 1, 2, 5]
 
         self.out_data_path = os.path.join(
             "data",

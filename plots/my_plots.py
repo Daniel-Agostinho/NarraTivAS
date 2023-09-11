@@ -9,20 +9,18 @@ class Figures:
         if len(device.acqChannel) == 4:
             self.fig, self.axs = plt.subplots(2, 2, constrained_layout=True)
             self.signal_layout = {
-                "Resp": 0,
-                "ECG": 1,
-                "EDA": 2,
-                "PPG": 3,
+                "Resp": (0, 0),
+                "ECG": (0, 1),
+                "EDA": (1, 0),
+                "PPG": (1, 1),
             }
 
-        if len(device.acqChannel) == 2:
+        else:
             self.fig, self.axs = plt.subplots(2, 1, constrained_layout=True)
             self.signal_layout = {
                 "EDA": 0,
                 "PPG": 1,
             }
-
-        signals_names = list(device.signal_data.keys())
 
         self.colors = {
             "Resp": 'b',
@@ -31,13 +29,16 @@ class Figures:
             "PPG": 'g',
         }
 
-        for idx, ax in enumerate(self.axs):
-            ax.set_title(f"{device.name} {signals_names[idx]}")
-            ax.set_xlabel("Tempo (s)")
-            ax.set_ylabel("Voltagem (mV)")
+        for signal in self.signal_layout:
+            axs_idx = self.signal_layout[signal]
+            print(axs_idx)
+            print(self.axs[axs_idx])
+            self.axs[axs_idx].set_title(f"{device.name} {signal}")
+            self.axs[axs_idx].set_xlabel("Tempo (s)")
+            self.axs[axs_idx].set_ylabel("Voltagem (mV)")
 
-            if idx == 2:
-                ax.set_ylabel("micro Siemens (uS)")
+            if signal == "EDA":
+                self.axs[axs_idx].set_ylabel("micro Siemens (uS)")
 
     def update(self):
         if self.device.recording:
@@ -49,7 +50,7 @@ class Figures:
 
                 if len(signal_data) > 0:
                     x = np.arange(len(signal_data)) / sample_rate
-                    data_size = all_data
+                    data_size = len(signal_data)
 
                     if data_size < sample_rate * 12:
                         x = x[-data_size:]

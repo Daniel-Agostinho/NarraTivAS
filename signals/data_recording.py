@@ -78,9 +78,10 @@ class RecordingDevice:
                 file.write(f"{header}\n")
 
             data_to_save = np.asarray(list(self.signal_data.values())).transpose()
+            trigger_info = np.ones(self.samplingRate) * self.trigger
+            data_to_save = np.hstack(data_to_save, trigger_info)
             text_to_save = '\n'.join('\t'.join(f'{x}' for x in y) for y in data_to_save)
-            print(text_to_save)
-            file.write(text_to_save)
+            file.write(f"{text_to_save}\n")
 
         self.trigger = 0
 

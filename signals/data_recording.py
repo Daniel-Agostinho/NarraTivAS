@@ -79,7 +79,7 @@ class RecordingDevice:
 
             data_to_save = np.asarray(list(self.signal_data.values())).transpose()
             trigger_info = np.ones(self.samplingRate) * self.trigger
-            data_to_save = np.hstack(data_to_save, trigger_info)
+            data_to_save = np.hstack((data_to_save, trigger_info))
             text_to_save = '\n'.join('\t'.join(f'{x}' for x in y) for y in data_to_save)
             file.write(f"{text_to_save}\n")
 

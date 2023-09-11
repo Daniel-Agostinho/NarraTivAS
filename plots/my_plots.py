@@ -31,8 +31,6 @@ class Figures:
 
         for signal in self.signal_layout:
             axs_idx = self.signal_layout[signal]
-            print(axs_idx)
-            print(self.axs[axs_idx])
             self.axs[axs_idx].set_title(f"{device.name} {signal}")
             self.axs[axs_idx].set_xlabel("Tempo (s)")
             self.axs[axs_idx].set_ylabel("Voltagem (mV)")

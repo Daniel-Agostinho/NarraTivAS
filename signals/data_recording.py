@@ -78,10 +78,9 @@ class RecordingDevice:
                 header.append("Trigger")
                 header = "\t".join(header)
                 file.write(f"{header}\n")
-            trigger_data = np.ones(self.samplingRate) * self.trigger
-            data_to_save = np.column_stack((data, trigger_data))
-            text_to_save = '\n'.join('\t'.join(f'{x}' for x in y) for y in data_to_save)
-            file.write(f"{text_to_save}\n")
+
+            text_to_save = f'\t{self.trigger}\n'.join('\t'.join(f'{x}' for x in y) for y in data)
+            file.write(f"{text_to_save}\t{self.trigger}\n")
 
         self.trigger = 0
 

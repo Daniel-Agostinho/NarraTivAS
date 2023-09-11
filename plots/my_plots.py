@@ -4,49 +4,68 @@ import numpy as np
 
 class Figures:
     def __init__(self, device):
-        self.fig, self.axs = plt.subplots(2, 1, constrained_layout=True)
         self.device = device
 
-        for ax in self.axs:
+        if len(device.acqChannel) == 4:
+            self.fig, self.axs = plt.subplots(2, 2, constrained_layout=True)
+            self.signal_layout = {
+                "Resp": 0,
+                "ECG": 1,
+                "EDA": 2,
+                "PPG": 3,
+            }
+
+        if len(device.acqChannel) == 2:
+            self.fig, self.axs = plt.subplots(2, 1, constrained_layout=True)
+            self.signal_layout = {
+                "EDA": 0,
+                "PPG": 1,
+            }
+
+        signals_names = list(device.signal_data.keys())
+
+        self.colors = {
+            "Resp": 'b',
+            "ECG": 'r',
+            "EDA": 'y',
+            "PPG": 'g',
+        }
+
+        for idx, ax in enumerate(self.axs):
+            ax.set_title(f"{device.name} {signals_names[idx]}")
             ax.set_xlabel("Tempo (s)")
             ax.set_ylabel("Voltagem (mV)")
 
-        self.axs[0].set_title(f"{device.name} EDA")
-        self.axs[0].set_ylabel("micro Siemens (uS)")
-        self.axs[1].set_title(f"{device.name} PPG")
+            if idx == 2:
+                ax.set_ylabel("micro Siemens (uS)")
 
     def update(self):
         if self.device.recording:
-            all_data = len(self.device.eda)
+            all_data = self.device.signal_data
             sample_rate = self.device.samplingRate
 
-            if all_data > 0:
-                x_eda = np.arange(len(self.device.eda)) / sample_rate
-                x_ppg = np.arange(len(self.device.ppg)) / sample_rate
-                data_size = all_data
+            for signal in all_data:
+                signal_data = all_data[signal]
 
-                if data_size < sample_rate * 12:
-                    x_eda = x_eda[-data_size:]
-                    x_ppg = x_ppg[-data_size:]
-                    y_eda = np.asarray(self.device.eda[-data_size:])
-                    y_ppg = np.asarray(self.device.ppg[-data_size:])
+                if len(signal_data) > 0:
+                    x = np.arange(len(signal_data)) / sample_rate
+                    data_size = all_data
 
-                else:
-                    x_eda = x_eda[-sample_rate * 12:]
-                    x_ppg = x_ppg[-sample_rate * 12:]
-                    y_eda = np.asarray(self.device.eda[-sample_rate * 12:])
-                    y_ppg = np.asarray(self.device.ppg[-sample_rate * 12:])
+                    if data_size < sample_rate * 12:
+                        x = x[-data_size:]
+                        y = np.asarray(signal_data[-data_size:])
 
-                self.axs[0].set_xlim(x_eda.min(), x_eda.max())
-                self.axs[0].set_ylim(0, y_eda.max() + 1.5)
-                self.axs[1].set_xlim(x_ppg.min(), x_ppg.max())
-                self.axs[1].set_ylim(y_ppg.min() - 5, y_ppg.max() + 5)
+                    else:
+                        x = x[-sample_rate * 12:]
+                        y = np.asarray(signal_data[-sample_rate * 12:])
 
-                self.axs[0].plot(x_eda, y_eda, color="y")
-                self.axs[1].plot(x_ppg, y_ppg, color="g")
+                    axis_idx = self.signal_layout[signal]
+                    self.axs[axis_idx].set_xlim(x.min(), x.max())
+                    self.axs[axis_idx].set_ylim(y.min() - 2, y.max() + 2)
+                    self.axs[axis_idx].plot(x, y, color=self.colors[signal])
 
-                self.fig.canvas.draw()
-                self.fig.canvas.flush_events()
+            self.fig.canvas.draw()
+            self.fig.canvas.flush_events()
 
     def close(self):
         plt.close(self.fig)

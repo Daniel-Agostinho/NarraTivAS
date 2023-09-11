@@ -11,8 +11,33 @@ class RecordingDevice:
         self.samplingRate = samplingRate
         self.nSamples = samplingRate
         self.device = BITalino(address)
-        self.eda = []
-        self.ppg = []
+
+        if len(acqChannel) == 4:
+            self.signal_data = {
+                "Resp": [],
+                "ECG": [],
+                "EDA": [],
+                "PPG": [],
+            }
+
+            self.channel_list = {
+                "Resp": -4,
+                "ECG": -3,
+                "EDA": -2,
+                "PPG": -1,
+            }
+
+        else:
+            self.signal_data = {
+                "EDA": [],
+                "PPG": [],
+            }
+
+            self.channel_list = {
+                "EDA": -2,
+                "PPG": -1,
+            }
+
         self.output_folder = output_folder
         self.recording = True
         self.signal_thread = None
@@ -24,17 +49,20 @@ class RecordingDevice:
     def record(self):
         while self.recording:
             r = np.array(self.device.read(self.nSamples))
-            eda = self.convert_units(r[:, -2])
-            self.eda.extend(eda.tolist())
-            self.ppg.extend(r[:, -1].tolist())
-            self.save_data(eda.tolist(), r[:, -1].tolist())
+            for signal in self.channel_list:
+                data = r[:, self.channel_list[signal]]
+                if signal == "eda":
+                    data = self.convert_units(data)
+                self.signal_data[signal].extend(data.tolist())
+
+            self.save_data()
 
     def stop(self):
         self.recording = False
         self.signal_thread.join(5)
         self.device.stop()
 
-    def save_data(self, eda, ppg):
+    def save_data(self):
         out_file = os.path.join(
             self.output_folder,
             f"{self.name}.txt"
@@ -42,11 +70,17 @@ class RecordingDevice:
 
         file_exist = os.path.isfile(out_file)
         with open(out_file, "a") as file:
-            if not file_exist:
-                file.write(f"EDA\tPPG\tTrigger\n")
 
-            for eda, ppg in zip(eda, ppg):
-                file.write(f"{eda}\t{ppg}\t{self.trigger}\n")
+            if not file_exist:
+                header = list(self.signal_data.keys())
+                header.append("Trigger")
+                header = "\t".join(header)
+                file.write(f"{header}\n")
+
+            data_to_save = np.asarray(list(self.signal_data.values())).transpose()
+            text_to_save = '\n'.join('\t'.join(f'{x}' for x in y) for y in data_to_save)
+            print(text_to_save)
+            file.write(text_to_save)
 
         self.trigger = 0
 

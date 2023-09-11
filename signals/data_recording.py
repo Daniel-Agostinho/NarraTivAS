@@ -49,20 +49,22 @@ class RecordingDevice:
     def record(self):
         while self.recording:
             r = np.array(self.device.read(self.nSamples))
+            data_to_save = []
             for signal in self.channel_list:
                 data = r[:, self.channel_list[signal]]
                 if signal == "eda":
                     data = self.convert_units(data)
                 self.signal_data[signal].extend(data.tolist())
+                data_to_save.append(data.tolist())
 
-            self.save_data()
+            self.save_data(np.asarray(data_to_save).transpose())
 
     def stop(self):
         self.recording = False
         self.signal_thread.join(5)
         self.device.stop()
 
-    def save_data(self):
+    def save_data(self, data):
         out_file = os.path.join(
             self.output_folder,
             f"{self.name}.txt"
@@ -76,10 +78,8 @@ class RecordingDevice:
                 header.append("Trigger")
                 header = "\t".join(header)
                 file.write(f"{header}\n")
-
-            data_to_save = np.asarray(list(self.signal_data.values())).transpose()
-            trigger_info = np.ones(self.samplingRate) * self.trigger
-            data_to_save = np.hstack((data_to_save, trigger_info))
+            trigger_data = np.ones(self.samplingRate) * self.trigger
+            data_to_save = np.column_stack((data, trigger_data))
             text_to_save = '\n'.join('\t'.join(f'{x}' for x in y) for y in data_to_save)
             file.write(f"{text_to_save}\n")
 

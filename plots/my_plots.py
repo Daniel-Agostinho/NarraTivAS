@@ -175,51 +175,28 @@ class Figure2:
 
                 for signal in device_data:
                     signal_data = device_data[signal]
-                    if signal == "EDA":
-                        if len(signal_data) > 0:
-                            x = np.arange(len(signal_data)) / sample_rate
-                            data_size = len(signal_data)
 
-                            if data_size < sample_rate * 8:
-                                x = x[-data_size:]
-                                y = np.asarray(signal_data[-data_size:])
+                    if len(signal_data) > 0:
+                        x = np.arange(len(signal_data)) / sample_rate
+                        data_size = len(signal_data)
 
-                            else:
-                                x = x[-sample_rate * 8:]
-                                y = np.asarray(signal_data[-sample_rate * 8:])
+                        if data_size < sample_rate * 8:
+                            x = x[-data_size:]
+                            y = np.asarray(signal_data[-data_size:])
 
-                            self.lines[signal][idx].set_data(x, y)
-                            signal_line = self.lines[signal][idx]
-                            signal_ax = self.axs[signal][idx]
-                            signal_ax.set_xlim(x.min(), x.max())
-                            signal_ax.set_ylim(y.min() - 1, y.max() + 1)
+                        else:
+                            x = x[-sample_rate * 8:]
+                            y = np.asarray(signal_data[-sample_rate * 8:])
 
-                            self.fig.canvas.restore_region(self.axs_cache[signal][idx])
-                            signal_ax.draw_artist(signal_line)
-                            self.fig.canvas.blit(signal_ax.bbox)
+                        self.lines[signal][idx].set_data(x, y)
+                        signal_line = self.lines[signal][idx]
+                        signal_ax = self.axs[signal][idx]
+                        signal_ax.set_xlim(x.min(), x.max())
+                        signal_ax.set_ylim(y.min() - 5, y.max() + 5)
 
-                    else:
-                        if len(signal_data) > 0:
-                            x = np.arange(len(signal_data)) / sample_rate
-                            data_size = len(signal_data)
-
-                            if data_size < sample_rate * 8:
-                                x = x[-data_size:]
-                                y = np.asarray(signal_data[-data_size:])
-
-                            else:
-                                x = x[-sample_rate * 8:]
-                                y = np.asarray(signal_data[-sample_rate * 8:])
-
-                            self.lines[signal][idx].set_data(x, y)
-                            signal_line = self.lines[signal][idx]
-                            signal_ax = self.axs[signal][idx]
-                            signal_ax.set_xlim(x.min(), x.max())
-                            signal_ax.set_ylim(y.min() - 5, y.max() + 5)
-
-                            self.fig.canvas.restore_region(self.axs_cache[signal][idx])
-                            signal_ax.draw_artist(signal_line)
-                            self.fig.canvas.blit(signal_ax.bbox)
+                        self.fig.canvas.restore_region(self.axs_cache[signal][idx])
+                        signal_ax.draw_artist(signal_line)
+                        self.fig.canvas.blit(signal_ax.bbox)
 
             # self.fig.canvas.draw()
             self.fig.canvas.flush_events()

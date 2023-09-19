@@ -21,6 +21,10 @@ class Controller:
 
         if acq_channels is None:
             acq_channels = [0, 1, 2, 5]
+            self.number_of_signals = len(acq_channels)
+
+        else:
+            self.number_of_signals = len(acq_channels)
 
         self.out_data_path = os.path.join(
             "data",
@@ -100,7 +104,7 @@ class Controller:
 
     def baseline(self):
         plt.ion()
-        figure = Figure2(self.devices, 4)
+        figure = Figure2(self.devices, self.number_of_signals)
 
         print("\n\nBaseline começa em 3 segundos")
 

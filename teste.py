@@ -7,7 +7,7 @@ import matplotlib.pyplot as plt
 def main():
     plt.ion()
     device1 = RecordingDevice("G", "84:BA:20:AE:BD:37", [0, 1, 2, 5], 100, "kk")
-    device2 = RecordingDevice("Y", "98:D3:41:FD:4E:B7", [0, 1, 2, 5], 100, "kk")
+    device2 = RecordingDevice("B", "00:21:06:BE:27:14", [0, 1, 2, 5], 100, "kk")
     print("Ligado")
     fig = Figure2([device1, device2], 4)
     device1.start()
@@ -16,7 +16,7 @@ def main():
     time_s = time.time()
     while True:
         fig.update()
-        if time.time() - time_s > 15:
+        if time.time() - time_s > 30e10:
             break
     device1.stop()
     device2.stop()

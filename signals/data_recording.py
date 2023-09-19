@@ -52,7 +52,7 @@ class RecordingDevice:
             data_to_save = []
             for signal in self.channel_list:
                 data = r[:, self.channel_list[signal]]
-                if signal == "eda":
+                if signal == "EDA":
                     data = self.convert_units(data)
                 self.signal_data[signal].extend(data.tolist())
                 data_to_save.append(data.tolist())

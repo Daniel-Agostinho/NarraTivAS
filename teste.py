@@ -1,21 +1,25 @@
 from signals.data_recording import RecordingDevice
-from plots.my_plots import Figures
+from plots.my_plots import Figure2
 import time
 import matplotlib.pyplot as plt
 
 
 def main():
     plt.ion()
-    device = RecordingDevice("fim5", "84:BA:20:AE:BD:37", [0, 1, 2, 5], 100, "kk")
-    fig = Figures(device)
-    device.start()
-
+    device1 = RecordingDevice("G", "84:BA:20:AE:BD:37", [0, 1, 2, 5], 100, "kk")
+    device2 = RecordingDevice("Y", "98:D3:41:FD:4E:B7", [0, 1, 2, 5], 100, "kk")
+    print("Ligado")
+    fig = Figure2([device1, device2], 4)
+    device1.start()
+    device2.start()
+    print("Começou")
     time_s = time.time()
     while True:
         fig.update()
         if time.time() - time_s > 15:
             break
-    device.stop()
+    device1.stop()
+    device2.stop()
 
 
 if __name__ == '__main__':

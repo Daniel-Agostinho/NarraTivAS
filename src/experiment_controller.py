@@ -11,7 +11,7 @@ from pynput import keyboard
 
 # My imports
 from signals.data_recording import RecordingDevice
-from plots.my_plots import Figures
+from plots.my_plots import Figures, Figure2
 from recording.multimedia import AVrecorder
 from utils.loggers import Logger
 
@@ -100,7 +100,7 @@ class Controller:
 
     def baseline(self):
         plt.ion()
-        list_of_figures = [Figures(device) for device in self.devices]
+        figure = Figure2(self.devices)
 
         print("\n\nBaseline começa em 3 segundos")
 
@@ -118,8 +118,7 @@ class Controller:
         print("Carregue em 1 para começar a sessão.")
 
         while True:
-            for figure in list_of_figures:
-                figure.update()
+            figure.update()
 
             with keyboard.Events() as events:
                 event = events.get(1)
@@ -130,9 +129,7 @@ class Controller:
                             self.logger.log_trigger(1)
                             self.avrecorder.video_recorder.trigger = 1
                             [device.set_trigger(1) for device in self.devices]
-
-                            for figure in list_of_figures:
-                                figure.close()
+                            figure.stop()
                             break
 
                     except AttributeError:

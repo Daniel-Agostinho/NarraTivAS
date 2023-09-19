@@ -1,4 +1,5 @@
 import matplotlib.pyplot as plt
+import matplotlib.gridspec as gridspec
 import numpy as np
 
 
@@ -90,6 +91,143 @@ class Figures:
 
     def close(self):
         plt.close(self.fig)
+
+
+class Figure2:
+    def __init__(self, devices, n_signals):
+        self.devices = devices
+
+        number_of_squares = len(devices) // 2
+        if number_of_squares == 0:
+            number_of_squares = 1
+        elif number_of_squares == 1:
+            number_of_squares = 2
+
+        self.fig = plt.figure(figsize=(12, 8))
+        self.device_plot = gridspec.GridSpec(number_of_squares, number_of_squares, wspace=0.2, hspace=0.2)
+        print(self.device_plot)
+
+        if n_signals == 4:
+            self.signals_plots = [gridspec.GridSpecFromSubplotSpec(2, 2, subplot_spec=i,
+                                                                   wspace=0.8, hspace=0.8) for i in self.device_plot]
+
+            self.signal_layout = ["Resp", "ECG", "EDA", "PPG"]
+
+            self.axs = {
+                "Resp": [],
+                "ECG": [],
+                "EDA": [],
+                "PPG": [],
+            }
+
+            self.axs_cache = {
+                "Resp": [],
+                "ECG": [],
+                "EDA": [],
+                "PPG": [],
+            }
+
+            self.lines = {
+                "Resp": [],
+                "ECG": [],
+                "EDA": [],
+                "PPG": [],
+            }
+
+        else:
+            self.signals_plots = [gridspec.GridSpecFromSubplotSpec(2, 2, subplot_spec=i,
+                                                                   wspace=0.1, hspace=0.1) for i in self.device_plot]
+            self.signal_layout = ["EDA", "PPG"]
+
+            self.axs = {
+                "EDA": [],
+                "PPG": [],
+            }
+
+            self.axs_cache = {
+                "EDA": [],
+                "PPG": [],
+            }
+
+            self.lines = {
+                "EDA": [],
+                "PPG": [],
+            }
+
+        for plot_loc, device in enumerate(self.devices):
+            for i in range(n_signals):
+                signal_name = self.signal_layout[i]
+                new_ax = plt.Subplot(self.fig, self.signals_plots[plot_loc][i])
+                line, = new_ax.plot([], color=self.get_color(signal_name))
+                new_ax.set_title(f"{device.name} {signal_name}")
+                new_ax.set_xlabel("Tempo (s)")
+                new_ax.set_ylabel("Voltagem (mV)")
+
+                if signal_name == "EDA":
+                    new_ax.set_ylabel("micro Siemens (uS)")
+
+                self.axs[signal_name].append(new_ax)
+                self.lines[signal_name].append(line)
+                self.axs_cache[signal_name].append(self.fig.canvas.copy_from_bbox(new_ax.bbox))
+                self.fig.add_subplot(new_ax)
+
+        self.fig.canvas.draw()
+        plt.show(block=False)
+        self.live_plot = True
+
+    def update(self):
+        if self.live_plot:
+            for idx, device in enumerate(self.devices):
+                device_data = device.signal_data
+                sample_rate = device.samplingRate
+
+                for signal in device_data:
+                    signal_data = device_data[signal]
+                    if len(signal_data) > 0:
+                        x = np.arange(len(signal_data)) / sample_rate
+                        data_size = len(signal_data)
+
+                        if data_size < sample_rate * 12:
+                            x = x[-data_size:]
+                            y = np.asarray(signal_data[-data_size:])
+
+                        else:
+                            x = x[-sample_rate * 12:]
+                            y = np.asarray(signal_data[-sample_rate * 12:])
+
+                        self.lines[signal][idx].set_data(x, y)
+                        signal_line = self.lines[signal][idx]
+                        signal_ax = self.axs[signal][idx]
+                        signal_ax.set_xlim(x.min(), x.max())
+                        signal_ax.set_ylim(y.min() - 5, y.max() + 5)
+
+                        self.fig.canvas.restore_region(self.axs_cache[signal][idx])
+                        signal_ax.draw_artist(signal_line)
+                        self.fig.canvas.blit(signal_ax.bbox)
+
+            # self.fig.canvas.draw()
+            self.fig.canvas.flush_events()
+
+    def stop(self):
+        self.live_plot = False
+        plt.close(self.fig)
+
+    @staticmethod
+    def get_color(signal_name):
+        colors = {
+            "Resp": 'b',
+            "ECG": 'r',
+            "EDA": 'y',
+            "PPG": 'g',
+        }
+
+        return colors[signal_name]
+
+class DevicePlot:
+    def __init__(self, name):
+        pass
+
+
 
 
 if __name__ == '__main__':

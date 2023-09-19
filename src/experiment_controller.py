@@ -100,7 +100,7 @@ class Controller:
 
     def baseline(self):
         plt.ion()
-        figure = Figure2(self.devices)
+        figure = Figure2(self.devices, 4)
 
         print("\n\nBaseline começa em 3 segundos")
 

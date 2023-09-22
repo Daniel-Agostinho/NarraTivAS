@@ -6,7 +6,7 @@ from recording.multimedia import VideoRecorder, AVrecorder
 
 
 def main():
-    video = AVRecorder("kk")
+    video = AVrecorder('kk')
     print(f"FPS: {video.fps}; video_size {video.size}")
 
     time.sleep(10)

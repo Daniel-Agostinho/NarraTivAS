@@ -116,8 +116,9 @@ class Controller:
         # Starting all data acquisitions
         self.avrecorder = AVrecorder(self.session_folder)
         self.logger.log_trigger(0)
-        video_process =
-        self.avrecorder.start()
+
+        #self.avrecorder.start()
+        self.start_av_recording()
         self.start_devices()
         #[device.start() for device in self.devices]
 

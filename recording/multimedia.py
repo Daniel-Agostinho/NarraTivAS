@@ -45,7 +45,7 @@ class VideoRecorder:
 
     def record(self):
 
-        while self.recording and self.video_capture.isOpened():
+        while self.recording:
             ret, frame = self.video_capture.read()
             if self.trigger is not None:
                 cv2.putText(frame, str(self.trigger), (500, 500), cv2.FONT_HERSHEY_SIMPLEX, 2, (255, 50, 50), 4)

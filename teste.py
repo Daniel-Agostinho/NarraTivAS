@@ -2,11 +2,11 @@ from signals.data_recording import RecordingDevice
 from plots.my_plots import Figure2
 import time
 import matplotlib.pyplot as plt
-from recording.multimedia import VideoRecorder
+from recording.multimedia import VideoRecorder, AVrecorder
 
 
 def main():
-    video = VideoRecorder("kk")
+    video = AVRecorder("kk")
     print(f"FPS: {video.fps}; video_size {video.size}")
 
     time.sleep(10)

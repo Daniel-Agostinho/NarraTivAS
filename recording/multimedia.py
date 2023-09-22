@@ -37,7 +37,7 @@ class VideoRecorder:
         self.video_thread = None
 
         self.trigger = None
-        self.trigger_cooldown = self.fps * 3
+        self.trigger_cooldown = self.fps * 2
 
     def record(self):
         while self.recording:

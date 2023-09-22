@@ -10,8 +10,8 @@ import subprocess
 class VideoRecorder:
     def __init__(self, output_folder):
         self.recording = False
-        self.device_idx = 0
-        self.fps = 30
+        self.device_idx = 1
+
         self.fourcc = cv2.VideoWriter_fourcc(*'MJPG')   # cv2.VideoWriter_fourcc('m', 'p', '4', 'v')
 
         self.file_name = os.path.join(
@@ -22,6 +22,7 @@ class VideoRecorder:
         self.video_capture = cv2.VideoCapture(self.device_idx)
         width = int(self.video_capture.get(cv2.CAP_PROP_FRAME_WIDTH))
         height = int(self.video_capture.get(cv2.CAP_PROP_FRAME_HEIGHT))
+        self.fps = int(self.video_capture.get(cv2.CAP_PROP_FPS))
         self.size = f"{width}x{height}"
         self.frame_size = (width, height)
         self.writer = cv2.VideoWriter(self.file_name, self.fourcc, self.fps, self.frame_size)

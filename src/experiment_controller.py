@@ -116,9 +116,9 @@ class Controller:
         self.avrecorder = AVrecorder(self.session_folder)
         self.logger.log_trigger(0)
         self.avrecorder.start()
-        [device.start() for device in self.devices]
+        self.start_devices()
+        #[device.start() for device in self.devices]
 
-        # self.start_devices()
         print("Carregue em 1 para começar a sessão.")
 
         while True:

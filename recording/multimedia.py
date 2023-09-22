@@ -19,11 +19,17 @@ class VideoRecorder:
             f"session_video.avi",
         )
 
+        width = 1920
+        height = 1080
+
         self.video_capture = cv2.VideoCapture(self.device_idx)
-        width = 1920 #int(self.video_capture.get(cv2.CAP_PROP_FRAME_WIDTH))
-        height = 1080 #int(self.video_capture.get(cv2.CAP_PROP_FRAME_HEIGHT))
+        self.video_capture.set(cv2.CAP_PROP_FRAME_WIDTH, width)
+        self.video_capture.set(cv2.CAP_PROP_FRAME_HEIGHT, height)
+        self.video_capture.set(cv2.CAP_PROP_FPS, 30)
+
         self.fps = int(self.video_capture.get(cv2.CAP_PROP_FPS))
         self.size = f"{width}x{height}"
+
         self.frame_size = (width, height)
         self.writer = cv2.VideoWriter(self.file_name, self.fourcc, self.fps, self.frame_size)
         self.starting_time = time.time()

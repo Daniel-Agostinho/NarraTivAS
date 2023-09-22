@@ -108,8 +108,8 @@ class Controller:
         figure = Figure2(self.devices, self.number_of_signals)
         # Starting all data acquisitions
         self.avrecorder = AVrecorder(self.session_folder)
-        self.logger.log_trigger(0)
 
+        self.logger.log_trigger(0)
         self.avrecorder.start()
         self.start_devices()
 

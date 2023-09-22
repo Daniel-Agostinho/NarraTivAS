@@ -12,11 +12,11 @@ class VideoRecorder:
         self.recording = False
         self.device_idx = 1
 
-        self.fourcc = cv2.VideoWriter_fourcc(*'MJPG')   # cv2.VideoWriter_fourcc('m', 'p', '4', 'v')
+        self.fourcc = cv2.VideoWriter_fourcc(*"mp4v")   # cv2.VideoWriter_fourcc('m', 'p', '4', 'v')
 
         self.file_name = os.path.join(
             output_folder,
-            f"session_video.avi",
+            f"session_video.mp4",
         )
 
         width = 1920
@@ -142,26 +142,26 @@ class AVrecorder:
             print("Re-encoding")
             cmd = f"ffmpeg -r {str(recorded_fps)} -i {self.video_recorder.file_name} " \
                   f"-r {self.video_recorder.fps} " \
-                  f"-vf scale={self.video_recorder.size} {os.path.join(self.out_folder, 'temp_video2.avi')}"
+                  f"-vf scale={self.video_recorder.size} {os.path.join(self.out_folder, 'temp_video2.mp4')}"
             subprocess.call(cmd, shell=True)
 
             print("Muxing")
             cmd = f"ffmpeg -y -ac 2 -channel_layout stereo -i {self.audio_recorder.file_name} " \
-                  f"-i {os.path.join(self.out_folder, 'temp_video2.avi')} " \
-                  f"-vf scale={self.video_recorder.size} {os.path.join(self.out_folder, 'session_recoder.avi')}"
+                  f"-i {os.path.join(self.out_folder, 'temp_video2.mp4')} " \
+                  f"-vf scale={self.video_recorder.size} {os.path.join(self.out_folder, 'session_recoder.mp4')}"
             subprocess.call(cmd, shell=True)
 
         else:
             print("Normal recording\nMuxing")
             cmd = f"ffmpeg -y -ac 2 -channel_layout stereo -i {self.audio_recorder.file_name} " \
                   f"-i {self.video_recorder.file_name} -vf scale={self.video_recorder.size}" \
-                  f"{os.path.join(self.out_folder, 'session_recoder.avi')}"
+                  f"{os.path.join(self.out_folder, 'session_recoder.mp4')}"
             subprocess.call(cmd, shell=True)
             print("..")
 
     def clean_up(self):
-        if os.path.isfile(os.path.join(self.out_folder, 'temp_video2.avi')):
-            os.remove(os.path.join(self.out_folder, 'temp_video2.avi'))
+        if os.path.isfile(os.path.join(self.out_folder, 'temp_video2.mp4')):
+            os.remove(os.path.join(self.out_folder, 'temp_video2.mp4'))
 
         os.remove(self.video_recorder.file_name)
         os.remove(self.audio_recorder.file_name)

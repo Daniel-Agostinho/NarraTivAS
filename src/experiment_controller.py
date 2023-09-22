@@ -117,8 +117,7 @@ class Controller:
         self.avrecorder = AVrecorder(self.session_folder)
         self.logger.log_trigger(0)
 
-        #self.avrecorder.start()
-        self.start_av_recording()
+        self.avrecorder.start()
         self.start_devices()
         #[device.start() for device in self.devices]
 
@@ -187,9 +186,8 @@ class Controller:
             for device in self.devices:
                 device.start()
 
-        process = Process(target=start_all_devices)
-        process.start()
-        process.join()
+        start_thread = threading.Thread(target=start_all_devices)
+        start_thread.start()
 
     def start_av_recording(self):
         process = Process(target=self.avrecorder.start)

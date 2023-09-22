@@ -9,7 +9,7 @@ import subprocess
 
 class VideoRecorder:
     def __init__(self, output_folder):
-        self.recording = False
+
         self.device_idx = 1
 
         self.fourcc = cv2.VideoWriter_fourcc(*"mp4v")   # cv2.VideoWriter_fourcc('m', 'p', '4', 'v')
@@ -36,14 +36,16 @@ class VideoRecorder:
         self.video_thread = None
         self.trigger = None
         self.trigger_cooldown = self.fps * 2
-
-    def record(self):
-        writer = cv2.VideoWriter(self.file_name, self.fourcc, self.fps, self.frame_size)
+        self.writer = cv2.VideoWriter(self.file_name, self.fourcc, self.fps, self.frame_size)
 
         while not self.video_capture.isOpened():
-            pass
+            time.sleep(1)
 
-        while self.recording:
+        self.recording = False
+
+    def record(self):
+
+        while self.recording and self.video_capture.isOpened():
             ret, frame = self.video_capture.read()
             if self.trigger is not None:
                 cv2.putText(frame, str(self.trigger), (500, 500), cv2.FONT_HERSHEY_SIMPLEX, 2, (255, 50, 50), 4)
@@ -53,7 +55,7 @@ class VideoRecorder:
                     self.trigger = None
                     self.trigger_cooldown = self.fps * 2
 
-            writer.write(frame)
+            self.writer.write(frame)
             self.number_of_frames += 1
             time.sleep(1/self.fps)
 

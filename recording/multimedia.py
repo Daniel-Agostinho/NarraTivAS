@@ -52,7 +52,7 @@ class VideoRecorder:
 
             self.writer.write(frame)
             self.number_of_frames += 1
-            #time.sleep(1/self.fps)
+            time.sleep(1/self.fps)
 
     def stop(self):
         self.recording = False

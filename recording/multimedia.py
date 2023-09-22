@@ -16,7 +16,7 @@ class VideoRecorder:
 
         self.file_name = os.path.join(
             output_folder,
-            f"session_video.mp4",
+            f"session_video.avi",
         )
 
         width = 1920

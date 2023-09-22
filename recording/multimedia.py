@@ -20,8 +20,8 @@ class VideoRecorder:
         )
 
         self.video_capture = cv2.VideoCapture(self.device_idx)
-        width = int(self.video_capture.get(cv2.CAP_PROP_FRAME_WIDTH))
-        height = int(self.video_capture.get(cv2.CAP_PROP_FRAME_HEIGHT))
+        width = 1920 #int(self.video_capture.get(cv2.CAP_PROP_FRAME_WIDTH))
+        height = 1080 #int(self.video_capture.get(cv2.CAP_PROP_FRAME_HEIGHT))
         self.fps = int(self.video_capture.get(cv2.CAP_PROP_FPS))
         self.size = f"{width}x{height}"
         self.frame_size = (width, height)

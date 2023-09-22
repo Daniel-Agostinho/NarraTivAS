@@ -106,20 +106,19 @@ class Controller:
     def baseline(self):
         plt.ion()
         figure = Figure2(self.devices, self.number_of_signals)
-
-        print("\n\nBaseline começa em 3 segundos")
-
-        for eta in range(3, 0, -1):
-            print(f"Vai começar em {eta} segundos")
-            time.sleep(1)
-
         # Starting all data acquisitions
         self.avrecorder = AVrecorder(self.session_folder)
         self.logger.log_trigger(0)
 
         self.avrecorder.start()
         self.start_devices()
-        #[device.start() for device in self.devices]
+
+
+        print("\n\nBaseline começa em 3 segundos")
+
+        for eta in range(3, 0, -1):
+            print(f"Vai começar em {eta} segundos")
+            time.sleep(1)
 
         print("Carregue em 1 para começar a sessão.")
 
@@ -188,11 +187,6 @@ class Controller:
 
         start_thread = threading.Thread(target=start_all_devices)
         start_thread.start()
-
-    def start_av_recording(self):
-        process = Process(target=self.avrecorder.start)
-        process.start()
-        process.join()
 
 
 if __name__ == '__main__':

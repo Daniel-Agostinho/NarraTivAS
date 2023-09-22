@@ -37,12 +37,10 @@ class VideoRecorder:
         self.trigger = None
         self.trigger_cooldown = self.fps * 2
         self.writer = cv2.VideoWriter(self.file_name, self.fourcc, self.fps, self.frame_size)
-
-        print(self.video_capture.isOpened())
         self.recording = False
 
     def record(self):
-
+        self.recording = True
         while self.recording:
             ret, frame = self.video_capture.read()
             if self.trigger is not None:

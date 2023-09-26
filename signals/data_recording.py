@@ -27,7 +27,7 @@ class RecordingDevice:
                 "PPG": -1,
             }
 
-        else:
+        elif len(acqChannel) == 2:
             self.signal_data = {
                 "EDA": [],
                 "PPG": [],
@@ -36,6 +36,15 @@ class RecordingDevice:
             self.channel_list = {
                 "EDA": -2,
                 "PPG": -1,
+            }
+        
+        else:
+            self.signal_data = {
+                "EDA": [],
+            }
+
+            self.channel_list = {
+                "EDA": -2,
             }
 
         self.output_folder = output_folder

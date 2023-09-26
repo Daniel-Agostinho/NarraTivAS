@@ -97,11 +97,11 @@ class Figure2:
     def __init__(self, devices, n_signals):
         self.devices = devices
         self.fig = plt.figure(figsize=(19.20, 10.80))
-        self.device_plot = gridspec.GridSpec(len(devices), 1, wspace=0.5, hspace=0.5)
+        self.device_plot = gridspec.GridSpec(len(devices), 1, wspace=0.3, hspace=0.3)
 
         if n_signals == 4:
             self.signals_plots = [gridspec.GridSpecFromSubplotSpec(1, 4, subplot_spec=i,
-                                                                   wspace=0.4, hspace=0.4) for i in self.device_plot]
+                                                                   wspace=0.8, hspace=0.8) for i in self.device_plot]
 
             self.signal_layout = ["Resp", "ECG", "EDA", "PPG"]
 
@@ -126,9 +126,9 @@ class Figure2:
                 "PPG": [],
             }
 
-        else:
+        elif n_signals == 2:
             self.signals_plots = [gridspec.GridSpecFromSubplotSpec(1, 2, subplot_spec=i,
-                                                                   wspace=0.4, hspace=0.4) for i in self.device_plot]
+                                                                   wspace=0.1, hspace=0.1) for i in self.device_plot]
             self.signal_layout = ["EDA", "PPG"]
 
             self.axs = {
@@ -144,6 +144,23 @@ class Figure2:
             self.lines = {
                 "EDA": [],
                 "PPG": [],
+            }
+        
+        else:
+            self.signals_plots = [gridspec.GridSpecFromSubplotSpec(1, 1, subplot_spec=i,
+                                                                   wspace=0.1, hspace=0.1) for i in self.device_plot]
+            self.signal_layout = ["EDA"]
+
+            self.axs = {
+                "EDA": [],
+            }
+
+            self.axs_cache = {
+                "EDA": [],
+            }
+
+            self.lines = {
+                "EDA": [],
             }
 
         for plot_loc, device in enumerate(self.devices):

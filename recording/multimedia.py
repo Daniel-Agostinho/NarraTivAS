@@ -8,10 +8,10 @@ import subprocess
 
 
 class VideoRecorder:
-    def __init__(self, output_folder):
-
-        self.device_idx = 1
-
+    def __init__(self, output_folder, video_device=0):
+        self.recording = False
+        self.device_idx = video_device
+        self.fps = 30
         self.fourcc = cv2.VideoWriter_fourcc(*'MJPG')   # cv2.VideoWriter_fourcc('m', 'p', '4', 'v')
 
         self.file_name = os.path.join(
@@ -19,32 +19,24 @@ class VideoRecorder:
             f"session_video.avi",
         )
 
-        width = 1920
-        height = 1080
-
         self.video_capture = cv2.VideoCapture(self.device_idx)
-        self.video_capture.set(cv2.CAP_PROP_FRAME_WIDTH, width)
-        self.video_capture.set(cv2.CAP_PROP_FRAME_HEIGHT, height)
-        self.video_capture.set(cv2.CAP_PROP_FPS, 30)
-
-        self.fps = int(self.video_capture.get(cv2.CAP_PROP_FPS))
+        width = int(self.video_capture.get(cv2.CAP_PROP_FRAME_WIDTH))
+        height = int(self.video_capture.get(cv2.CAP_PROP_FRAME_HEIGHT))
         self.size = f"{width}x{height}"
-
         self.frame_size = (width, height)
+        self.writer = cv2.VideoWriter(self.file_name, self.fourcc, self.fps, self.frame_size)
         self.starting_time = time.time()
         self.number_of_frames = 1
         self.video_thread = None
+
         self.trigger = None
-        self.trigger_cooldown = self.fps * 2
-        self.writer = cv2.VideoWriter(self.file_name, self.fourcc, self.fps, self.frame_size)
-        self.recording = False
+        self.trigger_cooldown = self.fps * 3
 
     def record(self):
-        self.recording = True
         while self.recording:
             ret, frame = self.video_capture.read()
             if self.trigger is not None:
-                cv2.putText(frame, str(self.trigger), (500, 500), cv2.FONT_HERSHEY_SIMPLEX, 2, (255, 50, 50), 4)
+                cv2.putText(frame, str(self.trigger), (100, 100), cv2.FONT_HERSHEY_SIMPLEX, 2, (255, 50, 50), 4)
                 if self.trigger_cooldown > 0:
                     self.trigger_cooldown -= 1
                 else:
@@ -69,7 +61,7 @@ class VideoRecorder:
 
 
 class AudioRecorder:
-    def __init__(self, output_folder, rate=44100, fpb=1024, channels=2):
+    def __init__(self, output_folder, rate=44100, fpb=1024, channels=2, device_idx=0):
         self.recording = False
         self.rate = rate
         self.frames_per_buffer = fpb
@@ -87,7 +79,7 @@ class AudioRecorder:
                                       rate=self.rate,
                                       input=True,
                                       frames_per_buffer=self.frames_per_buffer,
-                                      input_device_index=2,)
+                                      input_device_index=device_idx)
         self.audio_frames = []
         self.audio_thread = None
 
@@ -120,14 +112,17 @@ class AudioRecorder:
 
 
 class AVrecorder:
-    def __init__(self, out_folder):
+    def __init__(self, out_folder, audio_device_idx=0, video_device_idx=0, audio_sampling_rate=44100):
         self.out_folder = out_folder
         self.video_recorder = None
         self.audio_recorder = None
+        self.video_device = video_device_idx
+        self.audio_device = audio_device_idx
+        self.audio_sampling_rate = audio_sampling_rate
 
     def start(self):
-        self.video_recorder = VideoRecorder(self.out_folder)
-        self.audio_recorder = AudioRecorder(self.out_folder)
+        self.video_recorder = VideoRecorder(self.out_folder, video_device=self.video_device)
+        self.audio_recorder = AudioRecorder(self.out_folder, rate=self.audio_sampling_rate, device_idx=self.audio_device)
 
         self.audio_recorder.start()
         self.video_recorder.start()

@@ -4,11 +4,11 @@ import os
 import time
 import json
 import threading
-from multiprocessing import Process
 
 # Third party imports
 import matplotlib.pyplot as plt
 from pynput import keyboard
+import pyaudio
 
 # My imports
 from signals.data_recording import RecordingDevice
@@ -18,29 +18,32 @@ from utils.loggers import Logger
 
 
 class Controller:
-    def __init__(self, acq_channels=None):
-
-        if acq_channels is None:
-            acq_channels = [0, 1, 2, 5]
-            self.number_of_signals = len(acq_channels)
-
-        else:
-            self.number_of_signals = len(acq_channels)
+    def __init__(self):
 
         self.out_data_path = os.path.join(
             "data",
             dt.date.today().strftime("%d_%m_%Y"),
         )
 
+        # Variaveis da sessão
         self.session_id = None
-        self.acq_channels = acq_channels
-        self.sampling_rate = None
-        self.devices = []
         self.session_folder = None
         self.logger = None
+
+        # Variaveis Bitalinos
+        self.acq_channels = None
+        self.number_of_signals = None
+        self.sampling_rate = None
+        self.devices = []
+        
+        # Variaveis multimedia
+        self.audio_device_idx, self.audio_sampling_rate = self.get_audio_device()
+        self.video_idx = None
+        self.avrecorder = None
+
+        # Iniciar
         self.initialization()
         self.save_session_parameters()
-        self.avrecorder = None
 
     def initialization(self):
 
@@ -60,7 +63,11 @@ class Controller:
         self.session_id = input("ID da Sessão: ")
         self.session_folder = os.path.join(self.out_data_path, self.session_id)
         self.logger = Logger(self.session_folder)
+
+        # Configurar Bitalinos
         print("\n*****Configuração dos dispositivos*****\n")
+
+        # Escolher frequencia de aquisição
         sample_rate = str(input("Escolha o sample rate [10, 100, 1000]: "))
 
         while not isinstance(sample_rate, int):
@@ -76,6 +83,36 @@ class Controller:
                 sample_rate = str(input("Escolha o sample rate [10, 100, 1000]: "))
 
         self.sampling_rate = sample_rate
+
+        # Escolher quais biosinais adequirir
+        acq_channels_options = {1, 2, 3}
+
+        acq_channels_map = {
+            1: [2],
+            2: [2, 5],
+            3: [0, 1, 2, 5],
+        }
+
+        print("\n1: EDA\n2: EDA + PPG\n3: Resp + ECG + EDA + PPG")
+        acq_channels = input("Selecione os biosinais que pretende adequirir: ")
+        while not isinstance(acq_channels, int):
+            try:
+                acq_channels = int(acq_channels)
+                if acq_channels not in acq_channels_options:
+                    print("\nSelecione uma das combinações disponiveis!")
+                    print("\n1: EDA\n2: EDA + PPG\n3: Resp + ECG + EDA + PPG")
+                    acq_channels = input("Selecione os biosinais que pretende adequirir: ")
+
+            except ValueError:
+                print("\nSelecione uma das combinações disponiveis!")
+                print("\n1: EDA\n2: EDA + PPG\n3: Resp + ECG + EDA + PPG")
+                acq_channels = input("Selecione os biosinais que pretende adequirir: ")
+
+        self.acq_channels = acq_channels_map[acq_channels]
+        self.number_of_signals = len(self.acq_channels)
+
+        # Definir o numero de bitalinos a usar
+
         number_of_devices = str(input("\nIntroduza o número de dispositivos: "))
 
         while not isinstance(number_of_devices, int):
@@ -102,12 +139,16 @@ class Controller:
 
             except Exception:
                 print("\nNão foi possivel estabelecer esta ligação!\nTente outra vez.")
+        
+        # Escolher camara
+        self.video_idx = 0
 
     def baseline(self):
         plt.ion()
         figure = Figure2(self.devices, self.number_of_signals)
         # Starting all data acquisitions
-        self.avrecorder = AVrecorder(self.session_folder)
+        self.avrecorder = AVrecorder(self.session_folder, video_device_idx=self.video_idx, 
+                                     audio_device_idx=self.audio_device_idx, audio_sampling_rate=self.audio_sampling_rate)
 
         self.logger.log_trigger(0)
         self.avrecorder.start()
@@ -120,6 +161,7 @@ class Controller:
             print(f"Vai começar em {eta} segundos")
             time.sleep(1)
 
+        # self.start_devices()
         print("Carregue em 1 para começar a sessão.")
 
         while True:
@@ -187,6 +229,36 @@ class Controller:
 
         start_thread = threading.Thread(target=start_all_devices)
         start_thread.start()
+    
+    @staticmethod
+    def get_audio_device():
+        # Create an instance of PyAudio
+        p = pyaudio.PyAudio()
+
+        # Get the number of audio I/O devices
+        num_devices = p.get_device_count()
+        priority_device = None
+        secondary_device = None
+
+        for i in range(num_devices):
+            device_info = p.get_device_info_by_index(i)
+            device_is_mic = device_info.get('maxInputChannels') > 0 and device_info.get('hostApi') == 0
+            if device_is_mic:
+                device_name = device_info.get('name')
+                if 'Conjunto de microfones (2- Syna' in device_name:
+                    priority_device = device_info
+                elif 'Conjunto de microfones (Creativ' in device_name:
+                    secondary_device = device_info
+
+        if priority_device is not None:
+            device_idx = priority_device.get('index')
+            sampling_rate = int(priority_device.get('defaultSampleRate'))
+
+        else:
+            device_idx = secondary_device.get('index')
+            sampling_rate = int(secondary_device.get('defaultSampleRate'))
+
+        return device_idx, sampling_rate
 
 
 if __name__ == '__main__':

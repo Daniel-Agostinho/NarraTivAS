@@ -3,38 +3,47 @@ import datetime as dt
 import os
 import time
 import json
+import threading
 
 # Third party imports
 import matplotlib.pyplot as plt
 from pynput import keyboard
+import pyaudio
 
 # My imports
 from signals.data_recording import RecordingDevice
-from plots.my_plots import Figures
-from recording.video import VideoRecorder
-from recording.audio import AudioRecorder
+from plots.my_plots import Figures, Figure2
+from recording.multimedia import AVrecorder
 from utils.loggers import Logger
+from .utils import get_available_camaras, show_available_camaras
 
 
 class Controller:
-    def __init__(self, acq_channels=None):
-
-        if acq_channels is None:
-            acq_channels = [2, 5]
+    def __init__(self):
 
         self.out_data_path = os.path.join(
             "data",
             dt.date.today().strftime("%d_%m_%Y"),
         )
 
+        # Variaveis da sessão
         self.session_id = None
-        self.acq_channels = acq_channels
-        self.sampling_rate = None
-        self.devices = None
         self.session_folder = None
         self.logger = None
-        #self.video_recorder = VideoRecorder(self.out_data_path)
-        #self.audio_recorder = AudioRecorder(self.out_data_path)
+
+        # Variaveis Bitalinos
+        self.acq_channels = None
+        self.number_of_signals = None
+        self.sampling_rate = None
+        self.devices = []
+        
+        # Variaveis multimedia
+        self.audio_device_idx = None
+        self.audio_sampling_rate = None
+        self.video_idx = None
+        self.avrecorder = None
+
+        # Iniciar
         self.initialization()
         self.save_session_parameters()
 
@@ -50,57 +59,53 @@ class Controller:
             '''
         print(welcome_phrase)
 
-        sampling_rates = {10, 100, 1000}
-
         print("Nova sessão\n")
         self.session_id = input("ID da Sessão: ")
         self.session_folder = os.path.join(self.out_data_path, self.session_id)
         self.logger = Logger(self.session_folder)
+
+        # Configurar Bitalinos
         print("\n*****Configuração dos dispositivos*****\n")
-        sample_rate = int(input("Escolha o sample rate [10, 100, 1000]: "))
 
-        while sample_rate not in sampling_rates:
-            print("Frequencias suportadas são apenas [10, 100, 1000]")
-            sample_rate = int(input("Escolha o sample rate [10, 100, 1000]: "))
+        # Escolher frequencia de aquisição
+        self.sampling_rate = self.set_sampling_rate()
 
-        self.sampling_rate = sample_rate
-        number_of_devices = int(input("Introduza o número de dispositivos: "))
+        # Escolher quais biosinais adequirir
+        self.acq_channels = self.set_acq_channels()
+        self.number_of_signals = len(self.acq_channels)
 
-        for i in range(number_of_devices):
-            print(f"\nConfigurar dispositivo {i + 1}")
-            device_id = input(f"Introduza o id do {i + 1} device: ")
-            device_name = input(f"Introduza o nome do dispositivo: ")
+        # Definir o numero de bitalinos a usar
+        self.devices = self.set_bitalino_devices(self.acq_channels, self.sampling_rate, self.session_folder)
+        
+        # Escolher camara
+        self.video_idx = self.set_video_device()
 
-            new_device = RecordingDevice(device_name, device_id, self.acq_channels, self.sampling_rate,
-                                         self.session_folder)
-
-            if self.devices is None:
-                self.devices = [new_device]
-
-            else:
-                self.devices.append(new_device)
+        # Escolher microfone
+        self.audio_device_idx, self.audio_sampling_rate = self.set_audio_device()
 
     def baseline(self):
         plt.ion()
-        list_of_figures = [Figures(device) for device in self.devices]
+        figure = Figure2(self.devices, self.number_of_signals)
+        # Starting all data acquisitions
+        self.avrecorder = AVrecorder(self.session_folder, video_device_idx=self.video_idx, 
+                                     audio_device_idx=self.audio_device_idx, audio_sampling_rate=self.audio_sampling_rate)
 
-        print("Baseline começa em 3 segundos")
+        self.logger.log_trigger(0)
+        self.avrecorder.start()
+        self.start_devices()
+
+
+        print("\n\nBaseline começa em 3 segundos")
 
         for eta in range(3, 0, -1):
             print(f"Vai começar em {eta} segundos")
             time.sleep(1)
 
-        # Starting all data acquisitions
-        self.logger.log_trigger(0)
-        for device in self.devices:
-            device.start()
-
-        #self.video_recorder.start()
-        #self.audio_recorder.start()
+        # self.start_devices()
+        print("Carregue em 1 para começar a sessão.")
 
         while True:
-            for figure in list_of_figures:
-                figure.update()
+            figure.update()
 
             with keyboard.Events() as events:
                 event = events.get(1)
@@ -109,8 +114,9 @@ class Controller:
                         event_name = event.key.char
                         if event_name == "1":
                             self.logger.log_trigger(1)
-                            for figure in list_of_figures:
-                                figure.close()
+                            self.avrecorder.video_recorder.trigger = 1
+                            [device.set_trigger(1) for device in self.devices]
+                            figure.stop()
                             break
 
                     except AttributeError:
@@ -119,7 +125,7 @@ class Controller:
         print("Fim Baseline")
 
     def session_recording(self):
-        print("Inicio da Sessão")
+        print("\nInicio da Sessão")
         recording = True
 
         while recording:
@@ -129,13 +135,16 @@ class Controller:
                     trigger = event.key.char
                     print(f"Evento: {trigger}")
                     self.logger.log_trigger(trigger)
+                    [device.set_trigger(trigger) for device in self.devices]
 
                     if trigger == "2":
-                        for device in self.devices:
-                            device.stop()
+                        [device.set_trigger(2) for device in self.devices]
+                        [device.stop() for device in self.devices]
+                        self.avrecorder.stop()
                         recording = False
 
         print("Fim da Sessão")
+        self.avrecorder.clean_up()
 
     def save_session_parameters(self):
         out_file = os.path.join(
@@ -151,6 +160,150 @@ class Controller:
 
         with open(out_file, "w") as file:
             json.dump(data_out, file)
+
+    # To further test later if necessary
+    def start_devices(self):
+        def start_all_devices():
+            for device in self.devices:
+                device.start()
+
+        start_thread = threading.Thread(target=start_all_devices)
+        start_thread.start()
+    
+    @staticmethod
+    def set_audio_device():
+        # Create an instance of PyAudio
+        p = pyaudio.PyAudio()
+
+        # Get the number of audio I/O devices
+        num_devices = p.get_device_count()
+        priority_device = None
+        secondary_device = None
+
+        for i in range(num_devices):
+            device_info = p.get_device_info_by_index(i)
+            device_is_mic = device_info.get('maxInputChannels') > 0 and device_info.get('hostApi') == 0
+            if device_is_mic:
+                device_name = device_info.get('name')
+                if 'Conjunto de microfones (2- Syna' in device_name:
+                    priority_device = device_info
+                elif 'Conjunto de microfones (Creativ' in device_name:
+                    secondary_device = device_info
+
+        if priority_device is not None:
+            device_idx = priority_device.get('index')
+            sampling_rate = int(priority_device.get('defaultSampleRate'))
+
+        elif secondary_device is not None:
+            device_idx = secondary_device.get('index')
+            sampling_rate = int(secondary_device.get('defaultSampleRate'))
+
+        else:
+            device_idx = 0
+            sampling_rate = 44100
+
+        return device_idx, sampling_rate
+
+    @staticmethod
+    def set_sampling_rate():
+        sampling_rates = {10, 100, 1000}
+        sample_rate = str(input("Escolha o sample rate [10, 100, 1000]: "))
+
+        while not isinstance(sample_rate, int):
+            try:
+                sample_rate = int(sample_rate)
+
+                if sample_rate not in sampling_rates:
+                    print("\nFrequencias suportadas são apenas [10, 100, 1000]")
+                    sample_rate = str(input("Escolha o sample rate [10, 100, 1000]: "))
+
+            except ValueError:
+                print("\nFrequencias suportadas são apenas [10, 100, 1000]")
+                sample_rate = str(input("Escolha o sample rate [10, 100, 1000]: "))
+
+        return sample_rate
+
+    @staticmethod
+    def set_acq_channels():
+        acq_channels_options = {1, 2, 3}
+
+        acq_channels_map = {
+            1: [2],
+            2: [2, 5],
+            3: [0, 1, 2, 5],
+        }
+
+        print("\n1: EDA\n2: EDA + PPG\n3: Resp + ECG + EDA + PPG")
+        acq_channels = input("Selecione os biosinais que pretende adequirir: ")
+
+        while not isinstance(acq_channels, int):
+            try:
+                acq_channels = int(acq_channels)
+                if acq_channels not in acq_channels_options:
+                    print("\nSelecione uma das combinações disponiveis!")
+                    print("\n1: EDA\n2: EDA + PPG\n3: Resp + ECG + EDA + PPG")
+                    acq_channels = input("Selecione os biosinais que pretende adequirir: ")
+
+            except ValueError:
+                print("\nSelecione uma das combinações disponiveis!")
+                print("\n1: EDA\n2: EDA + PPG\n3: Resp + ECG + EDA + PPG")
+                acq_channels = input("Selecione os biosinais que pretende adequirir: ")
+
+        return acq_channels_map[acq_channels]
+
+    @staticmethod
+    def set_bitalino_devices(acq_channels, sampling_rate, session_folder):
+        number_of_devices = str(input("\nIntroduza o número de dispositivos: "))
+
+        while not isinstance(number_of_devices, int):
+            try:
+                number_of_devices = int(number_of_devices)
+
+            except ValueError:
+                print("O numero de dispositivos deve ser um numero inteiro (1, 2, 3, ...)")
+                number_of_devices = str(input("Introduza o número de dispositivos: "))
+
+        current_device_id = 1
+        devices = []
+        while len(devices) != number_of_devices:
+            print(f"\nConfigurar dispositivo {current_device_id}")
+            device_id = input(f"Introduza o id do {current_device_id} device: ")
+            device_name = input(f"Introduza o nome do dispositivo: ")
+
+            try:
+                new_device = RecordingDevice(device_name, device_id, acq_channels, sampling_rate, session_folder)
+
+                devices.append(new_device)
+                current_device_id += 1
+
+            except Exception:
+                print("\nNão foi possivel estabelecer esta ligação!\nTente outra vez.")
+
+        return devices
+
+    @staticmethod
+    def set_video_device():
+        available_camaras = get_available_camaras()
+        possible_camaras = list(available_camaras.keys())
+        print("\nConfigurar dispositivo para adequirir video:")
+        show_available_camaras(available_camaras)
+        device_idx = input("Selecione a camara que pretende: ")
+
+        while not isinstance(device_idx, int):
+            try:
+                device_idx = int(device_idx)
+                if device_idx not in possible_camaras:
+                    print(f"Dispositivo inváilido, selecione um dos seguintes dispositivos:\n")
+                    show_available_camaras(available_camaras)
+                    device_idx = input("Selecione a camara que pretende: ")
+
+
+            except ValueError:
+                print(f"Dispositivo inváilido, selecione um dos seguintes dispositivos:\n")
+                show_available_camaras(available_camaras)
+                device_idx = input("Selecione a camara que pretende: ")
+
+        return device_idx
 
 
 if __name__ == '__main__':

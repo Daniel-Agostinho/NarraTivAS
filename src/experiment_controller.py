@@ -15,6 +15,7 @@ from signals.data_recording import RecordingDevice
 from plots.my_plots import Figures, Figure2
 from recording.multimedia import AVrecorder
 from utils.loggers import Logger
+from .utils import get_available_camaras, show_available_camaras
 
 
 class Controller:
@@ -77,7 +78,7 @@ class Controller:
         self.devices = self.set_bitalino_devices(self.acq_channels, self.sampling_rate, self.session_folder)
         
         # Escolher camara
-        self.video_idx = 0
+        self.video_idx = self.set_video_device()
 
         # Escolher microfone
         self.audio_device_idx, self.audio_sampling_rate = self.set_audio_device()
@@ -193,9 +194,13 @@ class Controller:
             device_idx = priority_device.get('index')
             sampling_rate = int(priority_device.get('defaultSampleRate'))
 
-        else:
+        elif secondary_device is not None:
             device_idx = secondary_device.get('index')
             sampling_rate = int(secondary_device.get('defaultSampleRate'))
+
+        else:
+            device_idx = 0
+            sampling_rate = 44100
 
         return device_idx, sampling_rate
 
@@ -278,8 +283,27 @@ class Controller:
 
     @staticmethod
     def set_video_device():
+        available_camaras = get_available_camaras()
+        possible_camaras = list(available_camaras.keys())
+        print("\nConfigurar dispositivo para adequirir video:")
+        show_available_camaras(available_camaras)
+        device_idx = input("Selecione a camara que pretende: ")
 
-        pass
+        while not isinstance(device_idx, int):
+            try:
+                device_idx = int(device_idx)
+                if device_idx not in possible_camaras:
+                    print(f"Dispositivo inváilido, selecione um dos seguintes dispositivos:\n")
+                    show_available_camaras(available_camaras)
+                    device_idx = input("Selecione a camara que pretende: ")
+
+
+            except ValueError:
+                print(f"Dispositivo inváilido, selecione um dos seguintes dispositivos:\n")
+                show_available_camaras(available_camaras)
+                device_idx = input("Selecione a camara que pretende: ")
+
+        return device_idx
 
 
 if __name__ == '__main__':

@@ -107,7 +107,7 @@ class Controller:
                         print("Invalid command")
 
     def baseline(self):
-
+        print("\nBaseline")
         # Starting all data acquisitions
         self.avrecorder = AVrecorder(self.session_folder, video_device_idx=self.video_idx, 
                                      audio_device_idx=self.audio_device_idx, audio_sampling_rate=self.audio_sampling_rate)
@@ -144,6 +144,8 @@ class Controller:
 
     def session_recording(self):
         print("\nInicio da Sessão")
+        print("Carregue em 2 para terminar a sessão.")
+
         recording = True
 
         while recording:

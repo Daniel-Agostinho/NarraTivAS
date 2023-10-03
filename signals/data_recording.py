@@ -51,6 +51,7 @@ class RecordingDevice:
         self.recording = True
         self.signal_thread = None
         self.trigger = 0
+        self.data_header = list(self.signal_data.keys())
 
         if not os.path.isdir(output_folder):
             os.makedirs(output_folder)
@@ -93,7 +94,7 @@ class RecordingDevice:
         with open(out_file, "a") as file:
 
             if not file_exist:
-                header = list(self.signal_data.keys())
+                header = self.data_header
                 header.append("Trigger")
                 header = "\t".join(header)
                 file.write(f"{header}\n")

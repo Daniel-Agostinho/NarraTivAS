@@ -63,10 +63,20 @@ class RecordingDevice:
                 data = r[:, self.channel_list[signal]]
                 if signal == "EDA":
                     data = self.convert_units(data)
-                self.signal_data[signal].extend(data.tolist())
                 data_to_save.append(data.tolist())
 
             self.save_data(np.asarray(data_to_save).transpose())
+
+    def signal_check(self):
+        while self.recording:
+            r = np.array(self.device.read(self.nSamples))
+            for signal in self.channel_list:
+                data = r[:, self.channel_list[signal]]
+                if signal == "EDA":
+                    data = self.convert_units(data)
+                self.signal_data[signal].extend(data.tolist())
+
+        self.signal_data = None
 
     def stop(self):
         self.recording = False
@@ -99,12 +109,19 @@ class RecordingDevice:
         return eda
 
     def start(self):
+        self.recording = True
         self.device.start(self.samplingRate, self.acqChannel)
         self.signal_thread = threading.Thread(target=self.record)
         self.signal_thread.start()
 
     def set_trigger(self, trigger):
         self.trigger = trigger
+
+    def start_signal_check(self):
+        self.recording = True
+        self.device.start(self.samplingRate, self.acqChannel)
+        self.signal_thread = threading.Thread(target=self.signal_check)
+        self.signal_thread.start()
 
 
 if __name__ == '__main__':

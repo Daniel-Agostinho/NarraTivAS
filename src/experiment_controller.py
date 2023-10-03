@@ -12,7 +12,7 @@ import pyaudio
 
 # My imports
 from signals.data_recording import RecordingDevice
-from plots.my_plots import Figures, Figure2
+from plots.my_plots import Figure2
 from recording.multimedia import AVrecorder
 from utils.loggers import Logger
 from .utils import get_available_camaras, show_available_camaras
@@ -70,7 +70,7 @@ class Controller:
         # Escolher frequencia de aquisição
         self.sampling_rate = self.set_sampling_rate()
 
-        # Escolher quais biosinais adequirir
+        # Escolher quais biosinais adquirir
         self.acq_channels = self.set_acq_channels()
         self.number_of_signals = len(self.acq_channels)
 
@@ -83,26 +83,12 @@ class Controller:
         # Escolher microfone
         self.audio_device_idx, self.audio_sampling_rate = self.set_audio_device()
 
-    def baseline(self):
+    def check_device_signals(self):
+        print("\nVerificação dos sinais:")
         plt.ion()
         figure = Figure2(self.devices, self.number_of_signals)
-        # Starting all data acquisitions
-        self.avrecorder = AVrecorder(self.session_folder, video_device_idx=self.video_idx, 
-                                     audio_device_idx=self.audio_device_idx, audio_sampling_rate=self.audio_sampling_rate)
 
-        self.logger.log_trigger(0)
-        self.avrecorder.start()
-        self.start_devices()
-
-
-        print("\n\nBaseline começa em 3 segundos")
-
-        for eta in range(3, 0, -1):
-            print(f"Vai começar em {eta} segundos")
-            time.sleep(1)
-
-        # self.start_devices()
-        print("Carregue em 1 para começar a sessão.")
+        self.start_devices_for_session(session=False)
 
         while True:
             figure.update()
@@ -113,10 +99,41 @@ class Controller:
                     try:
                         event_name = event.key.char
                         if event_name == "1":
+                            figure.stop()
+                            break
+
+                    except AttributeError:
+                        print("Invalid command")
+
+    def baseline(self):
+
+        # Starting all data acquisitions
+        self.avrecorder = AVrecorder(self.session_folder, video_device_idx=self.video_idx, 
+                                     audio_device_idx=self.audio_device_idx, audio_sampling_rate=self.audio_sampling_rate)
+
+        self.logger.log_trigger(0)
+        self.avrecorder.start()
+        self.start_devices_for_session()
+
+
+        print("\n\nEsperando pelo menos 3 segundos")
+
+        for eta in range(3, 0, -1):
+            print(f"Vai começar em {eta} segundos")
+            time.sleep(1)
+
+        print("Carregue em 1 para começar a sessão.")
+
+        while True:
+            with keyboard.Events() as events:
+                event = events.get(1)
+                if isinstance(event, keyboard.Events.Press):
+                    try:
+                        event_name = event.key.char
+                        if event_name == "1":
                             self.logger.log_trigger(1)
                             self.avrecorder.video_recorder.trigger = 1
                             [device.set_trigger(1) for device in self.devices]
-                            figure.stop()
                             break
 
                     except AttributeError:
@@ -162,10 +179,13 @@ class Controller:
             json.dump(data_out, file)
 
     # To further test later if necessary
-    def start_devices(self):
+    def start_devices_for_session(self, session=True):
         def start_all_devices():
             for device in self.devices:
-                device.start()
+                if session:
+                    device.start()
+                else:
+                    device.start_signal_check()
 
         start_thread = threading.Thread(target=start_all_devices)
         start_thread.start()
@@ -234,7 +254,7 @@ class Controller:
         }
 
         print("\n1: EDA\n2: EDA + PPG\n3: Resp + ECG + EDA + PPG")
-        acq_channels = input("Selecione os biosinais que pretende adequirir: ")
+        acq_channels = input("Selecione os biosinais que pretende adquirir: ")
 
         while not isinstance(acq_channels, int):
             try:
@@ -242,12 +262,12 @@ class Controller:
                 if acq_channels not in acq_channels_options:
                     print("\nSelecione uma das combinações disponiveis!")
                     print("\n1: EDA\n2: EDA + PPG\n3: Resp + ECG + EDA + PPG")
-                    acq_channels = input("Selecione os biosinais que pretende adequirir: ")
+                    acq_channels = input("Selecione os biosinais que pretende adquirir: ")
 
             except ValueError:
                 print("\nSelecione uma das combinações disponiveis!")
                 print("\n1: EDA\n2: EDA + PPG\n3: Resp + ECG + EDA + PPG")
-                acq_channels = input("Selecione os biosinais que pretende adequirir: ")
+                acq_channels = input("Selecione os biosinais que pretende adquirir: ")
 
         return acq_channels_map[acq_channels]
 
@@ -285,7 +305,7 @@ class Controller:
     def set_video_device():
         available_camaras = get_available_camaras()
         possible_camaras = list(available_camaras.keys())
-        print("\nConfigurar dispositivo para adequirir video:")
+        print("\nConfigurar dispositivo para adquirir video:")
         show_available_camaras(available_camaras)
         device_idx = input("Selecione a camara que pretende: ")
 

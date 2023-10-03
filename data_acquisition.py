@@ -16,6 +16,7 @@ Created by Daniel Agostinho (danielagostinho@dei.uc.pt)
 
 def main():
     controller = Controller()
+    controller.check_device_signals()
     controller.baseline()
     controller.session_recording()
 

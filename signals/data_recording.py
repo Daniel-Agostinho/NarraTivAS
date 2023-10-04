@@ -44,7 +44,7 @@ class RecordingDevice:
             }
 
             self.channel_list = {
-                "EDA": -2,
+                "EDA": -1,
             }
 
         self.output_folder = output_folder

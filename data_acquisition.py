@@ -16,9 +16,11 @@ Created by Daniel Agostinho (danielagostinho@dei.uc.pt)
 
 def main():
     controller = Controller()
-    controller.check_device_signals()
-    controller.baseline()
-    controller.session_recording()
+    
+    if controller.is_run:
+        controller.check_device_signals()
+        controller.baseline()
+        controller.session_recording()
 
 
 if __name__ == '__main__':

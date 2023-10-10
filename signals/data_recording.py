@@ -58,15 +58,20 @@ class RecordingDevice:
 
     def record(self):
         while self.recording:
-            r = np.array(self.device.read(self.nSamples))
-            data_to_save = []
-            for signal in self.channel_list:
-                data = r[:, self.channel_list[signal]]
-                if signal == "EDA":
-                    data = self.convert_units(data)
-                data_to_save.append(data.tolist())
+            try:
+                r = np.array(self.device.read(self.nSamples))
+                data_to_save = []
+                for signal in self.channel_list:
+                    data = r[:, self.channel_list[signal]]
+                    if signal == "EDA":
+                        data = self.convert_units(data)
+                    data_to_save.append(data.tolist())
 
-            self.save_data(np.asarray(data_to_save).transpose())
+                self.save_data(np.asarray(data_to_save).transpose())
+
+            except:
+                print(f'Ligação perdida com dispositivo {self.name}')
+                self.recording = False
 
     def signal_check(self):
         while self.recording:
@@ -80,9 +85,10 @@ class RecordingDevice:
         self.signal_data = None
 
     def stop(self):
-        self.recording = False
-        self.signal_thread.join(5)
-        self.device.stop()
+        if self.recording:
+            self.recording = False
+            self.signal_thread.join(5)
+            self.device.stop()
 
     def save_data(self, data):
         out_file = os.path.join(

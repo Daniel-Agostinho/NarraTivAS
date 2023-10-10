@@ -15,7 +15,7 @@ from signals.data_recording import RecordingDevice
 from plots.my_plots import Figure2
 from recording.multimedia import AVrecorder
 from utils.loggers import Logger
-from .utils import get_available_camaras, show_available_camaras
+from .utils import get_available_camaras, show_available_camaras, get_available_microphones, show_available_mics
 
 
 class Controller:
@@ -46,6 +46,7 @@ class Controller:
         # Iniciar
         self.initialization()
         self.save_session_parameters()
+        self.is_run = True
 
     def initialization(self):
 
@@ -83,6 +84,10 @@ class Controller:
         # Escolher microfone
         self.audio_device_idx, self.audio_sampling_rate = self.set_audio_device()
 
+        if self.audio_device_idx is None or self.video_idx is None:
+            self.is_run = False
+            print('Este sistema não possui as condições para realizar esta actividade!')
+
     def check_device_signals(self):
         print("\nVerificação dos sinais:")
         plt.ion()
@@ -117,7 +122,7 @@ class Controller:
         self.start_devices_for_session()
 
 
-        print("\n\nEsperando pelo menos 3 segundos")
+        print("\nEsperando pelo menos 3 segundos")
 
         for eta in range(3, 0, -1):
             print(f"Vai começar em {eta} segundos")
@@ -195,37 +200,36 @@ class Controller:
     
     @staticmethod
     def set_audio_device():
-        # Create an instance of PyAudio
-        p = pyaudio.PyAudio()
+        all_mics = get_available_microphones()
 
-        # Get the number of audio I/O devices
-        num_devices = p.get_device_count()
-        priority_device = None
-        secondary_device = None
+        if len(all_mics) <= 0:
+            return None, None
 
-        for i in range(num_devices):
-            device_info = p.get_device_info_by_index(i)
-            device_is_mic = device_info.get('maxInputChannels') > 0 and device_info.get('hostApi') == 0
-            if device_is_mic:
-                device_name = device_info.get('name')
-                if 'Conjunto de microfones (2- Syna' in device_name:
-                    priority_device = device_info
-                elif 'Conjunto de microfones (Creativ' in device_name:
-                    secondary_device = device_info
+        mapping_idx = {i: mic_key for i, mic_key in enumerate(list(all_mics.keys()))}
+        possible_mics = list(mapping_idx.keys())
 
-        if priority_device is not None:
-            device_idx = priority_device.get('index')
-            sampling_rate = int(priority_device.get('defaultSampleRate'))
+        print("\nConfigurar dispositivo para adquirir audio:")
+        show_available_mics(all_mics)
+        device_idx = input("Selecione a camara que pretende: ")
 
-        elif secondary_device is not None:
-            device_idx = secondary_device.get('index')
-            sampling_rate = int(secondary_device.get('defaultSampleRate'))
+        while not isinstance(device_idx, int):
+            try:
+                device_idx = int(device_idx)
+                if device_idx not in possible_mics:
+                    print(f"Dispositivo inváilido, selecione um dos seguintes dispositivos:\n")
+                    show_available_mics(all_mics)
+                    device_idx = input("Selecione a camara que pretende: ")
 
-        else:
-            device_idx = 0
-            sampling_rate = 44100
 
-        return device_idx, sampling_rate
+            except ValueError:
+                print(f"Dispositivo inváilido, selecione um dos seguintes dispositivos:\n")
+                show_available_mics(all_mics)
+                device_idx = input("Selecione a camara que pretende: ")
+
+        device_idx = mapping_idx[device_idx]
+        device_sampling_rate = all_mics[device_idx][1]
+
+        return device_idx, device_sampling_rate
 
     @staticmethod
     def set_sampling_rate():
@@ -307,6 +311,10 @@ class Controller:
     @staticmethod
     def set_video_device():
         available_camaras = get_available_camaras()
+
+        if len(available_camaras) <= 0:
+            return None
+        
         possible_camaras = list(available_camaras.keys())
         print("\nConfigurar dispositivo para adquirir video:")
         show_available_camaras(available_camaras)

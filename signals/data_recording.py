@@ -75,12 +75,16 @@ class RecordingDevice:
 
     def signal_check(self):
         while self.recording:
-            r = np.array(self.device.read(self.nSamples))
-            for signal in self.channel_list:
-                data = r[:, self.channel_list[signal]]
-                if signal == "EDA":
-                    data = self.convert_units(data)
-                self.signal_data[signal].extend(data.tolist())
+            try:
+                r = np.array(self.device.read(self.nSamples))
+                for signal in self.channel_list:
+                    data = r[:, self.channel_list[signal]]
+                    if signal == "EDA":
+                        data = self.convert_units(data)
+                    self.signal_data[signal].extend(data.tolist())
+            except:
+                print(f'Ligação perdida com dispositivo {self.name}')
+                self.recording = False
 
         self.signal_data = None
 

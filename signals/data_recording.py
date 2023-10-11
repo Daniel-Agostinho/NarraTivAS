@@ -10,7 +10,7 @@ class RecordingDevice:
         self.acqChannel = acqChannel
         self.samplingRate = samplingRate
         self.nSamples = samplingRate
-        self.device = BITalino(address)
+        self.device = BITalino(address, timeout=5)
 
         if len(acqChannel) == 4:
             self.signal_data = {

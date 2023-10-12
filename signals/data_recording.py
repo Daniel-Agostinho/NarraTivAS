@@ -10,7 +10,7 @@ class RecordingDevice:
         self.acqChannel = acqChannel
         self.samplingRate = samplingRate
         self.nSamples = samplingRate
-        self.device = BITalino(address, timeout=5)
+        self.device = BITalino(address, timeout=10)
 
         if len(acqChannel) == 4:
             self.signal_data = {
@@ -72,6 +72,7 @@ class RecordingDevice:
             except:
                 print(f'Ligação perdida com dispositivo {self.name}')
                 self.recording = False
+                self.device.stop()
 
     def signal_check(self):
         while self.recording:
@@ -85,6 +86,7 @@ class RecordingDevice:
             except:
                 print(f'Ligação perdida com dispositivo {self.name}')
                 self.recording = False
+                self.device.stop()
 
         self.signal_data = None
 

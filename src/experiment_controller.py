@@ -328,7 +328,6 @@ class Controller:
                     show_available_camaras(available_camaras)
                     device_idx = input("Selecione a camara que pretende: ")
 
-
             except ValueError:
                 print(f"Dispositivo inváilido, selecione um dos seguintes dispositivos:\n")
                 show_available_camaras(available_camaras)

@@ -5,6 +5,7 @@ import threading
 import pyaudio
 import wave
 import subprocess
+import json
 
 
 class VideoRecorder:
@@ -134,6 +135,8 @@ class AVrecorder:
         recorded_fps = number_of_video_frames / elapsed_time
 
         self.video_recorder.stop()
+        self.save_video_parameters(number_of_video_frames, elapsed_time, recorded_fps, self.video_recorder.fps)
+
         if abs(recorded_fps - self.video_recorder.fps) >= 0.01:
             print("Re-encoding")
             cmd = f"ffmpeg -r {str(recorded_fps)} -i {self.video_recorder.file_name} " \
@@ -161,6 +164,22 @@ class AVrecorder:
 
         os.remove(self.video_recorder.file_name)
         os.remove(self.audio_recorder.file_name)
+
+    def save_video_parameters(self, number_of_video_frames, elapsed_time, recorded_fps, camera_fps):
+        out_data = {
+            'Number_of_frames': number_of_video_frames,
+            'Elapsed_time': elapsed_time,
+            'Recorded_fps': recorded_fps,
+            'Camera_fps_setup': camera_fps,
+        }
+
+        out_file_name = os.path.join(
+            self.out_folder,
+            "Video_parameters.json"
+        )
+
+        with open(out_file_name, "w") as file:
+            json.dump(out_data, file)
 
 
 if __name__ == '__main__':

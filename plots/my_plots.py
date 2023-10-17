@@ -185,6 +185,7 @@ class Figure2:
         self.live_plot = True
 
     def update(self):
+        plt.ion()
         if self.live_plot:
             for idx, device in enumerate(self.devices):
                 device_data = device.signal_data

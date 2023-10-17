@@ -90,7 +90,7 @@ class Controller:
 
     def check_device_signals(self):
         print("\nVerificação dos sinais:")
-        plt.ion()
+        #plt.ion()
         figure = Figure2(self.devices, self.number_of_signals)
 
         self.start_devices_for_session(session=False)
@@ -219,7 +219,6 @@ class Controller:
                     print(f"Dispositivo inváilido, selecione um dos seguintes dispositivos:\n")
                     show_available_mics(all_mics)
                     device_idx = input("Selecione a camara que pretende: ")
-
 
             except ValueError:
                 print(f"Dispositivo inváilido, selecione um dos seguintes dispositivos:\n")

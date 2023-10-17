@@ -139,23 +139,20 @@ class AVrecorder:
 
         if abs(recorded_fps - self.video_recorder.fps) >= 0.01:
             print("Re-encoding")
-            cmd = f"ffmpeg -r {str(recorded_fps)} -i {self.video_recorder.file_name} " \
-                  f"-r {self.video_recorder.fps} " \
-                  f"-vf scale={self.video_recorder.size} {os.path.join(self.out_folder, 'temp_video2.avi')}"
-            subprocess.call(cmd, shell=True)
+            cmd = f"ffmpeg -i {self.video_recorder.file_name} -r {str(recorded_fps)} -c:v libx264 -crf 10 -preset slow -c:a copy {os.path.join(self.out_folder, 'temp_video2.avi')}"
+            os.system(cmd)
 
             print("Muxing")
             cmd = f"ffmpeg -y -ac 2 -channel_layout stereo -i {self.audio_recorder.file_name} " \
-                  f"-i {os.path.join(self.out_folder, 'temp_video2.avi')} " \
-                  f"-vf scale={self.video_recorder.size} {os.path.join(self.out_folder, 'session_recoder.avi')}"
-            subprocess.call(cmd, shell=True)
+                  f"-i {os.path.join(self.out_folder, 'temp_video2.avi')} -c:v libx264 -crf 10 -preset slow {os.path.join(self.out_folder, 'session_recoder.avi')}"
+            os.system(cmd)
 
         else:
             print("Normal recording\nMuxing")
             cmd = f"ffmpeg -y -ac 2 -channel_layout stereo -i {self.audio_recorder.file_name} " \
-                  f"-i {self.video_recorder.file_name} -vf scale={self.video_recorder.size}" \
+                  f"-i {self.video_recorder.file_name} -c:v libx264 -crf 10 -preset slow " \
                   f"{os.path.join(self.out_folder, 'session_recoder.avi')}"
-            subprocess.call(cmd, shell=True)
+            os.system(cmd)
             print("..")
 
     def clean_up(self):

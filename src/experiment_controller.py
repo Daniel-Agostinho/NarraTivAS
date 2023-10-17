@@ -90,7 +90,6 @@ class Controller:
 
     def check_device_signals(self):
         print("\nVerificação dos sinais:")
-        #plt.ion()
         figure = Figure2(self.devices, self.number_of_signals)
 
         self.start_devices_for_session(session=False)

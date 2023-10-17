@@ -139,12 +139,14 @@ class AVrecorder:
 
         if abs(recorded_fps - self.video_recorder.fps) >= 0.01:
             print("Re-encoding")
-            cmd = f"ffmpeg -i {self.video_recorder.file_name} -r {str(recorded_fps)} -c:v libx264 -crf 10 -preset slow -c:a copy {os.path.join(self.out_folder, 'temp_video2.avi')}"
+            cmd = f"ffmpeg -i {self.video_recorder.file_name} -r {str(recorded_fps)} " \
+                  f"-c:v libx264 -crf 10 -preset slow -c:a copy {os.path.join(self.out_folder, 'temp_video2.avi')}"
             os.system(cmd)
 
             print("Muxing")
             cmd = f"ffmpeg -y -ac 2 -channel_layout stereo -i {self.audio_recorder.file_name} " \
-                  f"-i {os.path.join(self.out_folder, 'temp_video2.avi')} -c:v libx264 -crf 10 -preset slow {os.path.join(self.out_folder, 'session_recoder.avi')}"
+                  f"-i {os.path.join(self.out_folder, 'temp_video2.avi')} -c:v libx264 -crf 10 -preset slow " \
+                  f"{os.path.join(self.out_folder, 'session_recoder.avi')}"
             os.system(cmd)
 
         else:

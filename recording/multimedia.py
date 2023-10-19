@@ -5,6 +5,7 @@ import threading
 import pyaudio
 import wave
 import subprocess
+import json
 
 
 class VideoRecorder:
@@ -45,14 +46,14 @@ class VideoRecorder:
 
             self.writer.write(frame)
             self.number_of_frames += 1
-            time.sleep(1/self.fps)
+            # time.sleep(1/self.fps)
 
     def stop(self):
         self.recording = False
         self.video_capture.release()
         self.writer.release()
         cv2.destroyAllWindows()
-        self.video_thread.join(5)
+        self.video_thread.join()
 
     def start(self):
         self.recording = True
@@ -104,7 +105,7 @@ class AudioRecorder:
             waveFile.setframerate(self.rate)
             waveFile.writeframes(b''.join(self.audio_frames))
             waveFile.close()
-            self.audio_thread.join(5)
+            self.audio_thread.join()
 
     def start(self):
         self.audio_thread = threading.Thread(target=self.record)
@@ -113,12 +114,21 @@ class AudioRecorder:
 
 class AVrecorder:
     def __init__(self, out_folder, audio_device_idx=0, video_device_idx=0, audio_sampling_rate=44100):
-        self.out_folder = out_folder
+
+        self.out_folder = os.path.join(
+            out_folder,
+            'multimedia',
+        )
+        
+        os.mkdir(self.out_folder)
+
+        self.session_folder = out_folder
         self.video_recorder = None
         self.audio_recorder = None
         self.video_device = video_device_idx
         self.audio_device = audio_device_idx
         self.audio_sampling_rate = audio_sampling_rate
+        self.recorded_data_info = None
 
     def start(self):
         self.video_recorder = VideoRecorder(self.out_folder, video_device=self.video_device)
@@ -134,26 +144,15 @@ class AVrecorder:
         recorded_fps = number_of_video_frames / elapsed_time
 
         self.video_recorder.stop()
-        if abs(recorded_fps - self.video_recorder.fps) >= 0.01:
-            print("Re-encoding")
-            cmd = f"ffmpeg -r {str(recorded_fps)} -i {self.video_recorder.file_name} " \
-                  f"-r {self.video_recorder.fps} " \
-                  f"-vf scale={self.video_recorder.size} {os.path.join(self.out_folder, 'temp_video2.avi')}"
-            subprocess.call(cmd, shell=True)
 
-            print("Muxing")
-            cmd = f"ffmpeg -y -ac 2 -channel_layout stereo -i {self.audio_recorder.file_name} " \
-                  f"-i {os.path.join(self.out_folder, 'temp_video2.avi')} " \
-                  f"-vf scale={self.video_recorder.size} {os.path.join(self.out_folder, 'session_recoder.avi')}"
-            subprocess.call(cmd, shell=True)
+        self.save_video_parameters(number_of_video_frames, elapsed_time, recorded_fps, self.video_recorder.fps)
 
-        else:
-            print("Normal recording\nMuxing")
-            cmd = f"ffmpeg -y -ac 2 -channel_layout stereo -i {self.audio_recorder.file_name} " \
-                  f"-i {self.video_recorder.file_name} -vf scale={self.video_recorder.size}" \
-                  f"{os.path.join(self.out_folder, 'session_recoder.avi')}"
-            subprocess.call(cmd, shell=True)
-            print("..")
+        self.recorded_data_info = {
+            "recorded_fps": recorded_fps,
+            "camera_fps": self.video_recorder.fps,
+            "video_file_name": self.video_recorder.file_name,
+            "audio_file_name": self.audio_recorder.file_name,
+        }
 
     def clean_up(self):
         if os.path.isfile(os.path.join(self.out_folder, 'temp_video2.avi')):
@@ -161,6 +160,22 @@ class AVrecorder:
 
         os.remove(self.video_recorder.file_name)
         os.remove(self.audio_recorder.file_name)
+
+    def save_video_parameters(self, number_of_video_frames, elapsed_time, recorded_fps, camera_fps):
+        out_data = {
+            'Number_of_frames': number_of_video_frames,
+            'Elapsed_time': elapsed_time,
+            'Recorded_fps': recorded_fps,
+            'Camera_fps_setup': camera_fps,
+        }
+
+        out_file_name = os.path.join(
+            self.out_folder,
+            "Video_parameters.json"
+        )
+
+        with open(out_file_name, "w") as file:
+            json.dump(out_data, file)
 
 
 if __name__ == '__main__':

@@ -10,7 +10,7 @@ class RecordingDevice:
         self.acqChannel = acqChannel
         self.samplingRate = samplingRate
         self.nSamples = samplingRate
-        self.device = BITalino(address)
+        self.device = BITalino(address, timeout=10)
 
         if len(acqChannel) == 4:
             self.signal_data = {
@@ -44,34 +44,57 @@ class RecordingDevice:
             }
 
             self.channel_list = {
-                "EDA": -2,
+                "EDA": -1,
             }
 
         self.output_folder = output_folder
         self.recording = True
         self.signal_thread = None
         self.trigger = 0
+        self.data_header = list(self.signal_data.keys())
 
         if not os.path.isdir(output_folder):
             os.makedirs(output_folder)
 
     def record(self):
         while self.recording:
-            r = np.array(self.device.read(self.nSamples))
-            data_to_save = []
-            for signal in self.channel_list:
-                data = r[:, self.channel_list[signal]]
-                if signal == "EDA":
-                    data = self.convert_units(data)
-                self.signal_data[signal].extend(data.tolist())
-                data_to_save.append(data.tolist())
+            try:
+                r = np.array(self.device.read(self.nSamples))
+                data_to_save = []
+                for signal in self.channel_list:
+                    data = r[:, self.channel_list[signal]]
+                    if signal == "EDA":
+                        data = self.convert_units(data)
+                    data_to_save.append(data.tolist())
 
-            self.save_data(np.asarray(data_to_save).transpose())
+                self.save_data(np.asarray(data_to_save).transpose())
+
+            except:
+                print(f'Ligação perdida com dispositivo {self.name}')
+                self.recording = False
+                self.device.stop()
+
+    def signal_check(self):
+        while self.recording:
+            try:
+                r = np.array(self.device.read(self.nSamples))
+                for signal in self.channel_list:
+                    data = r[:, self.channel_list[signal]]
+                    if signal == "EDA":
+                        data = self.convert_units(data)
+                    self.signal_data[signal].extend(data.tolist())
+            except:
+                print(f'Ligação perdida com dispositivo {self.name}')
+                self.recording = False
+                self.device.stop()
+
+        self.signal_data = None
 
     def stop(self):
-        self.recording = False
-        self.signal_thread.join(5)
-        self.device.stop()
+        if self.recording:
+            self.recording = False
+            self.signal_thread.join(5)
+            self.device.stop()
 
     def save_data(self, data):
         out_file = os.path.join(
@@ -83,7 +106,7 @@ class RecordingDevice:
         with open(out_file, "a") as file:
 
             if not file_exist:
-                header = list(self.signal_data.keys())
+                header = self.data_header
                 header.append("Trigger")
                 header = "\t".join(header)
                 file.write(f"{header}\n")
@@ -99,12 +122,19 @@ class RecordingDevice:
         return eda
 
     def start(self):
+        self.recording = True
         self.device.start(self.samplingRate, self.acqChannel)
         self.signal_thread = threading.Thread(target=self.record)
         self.signal_thread.start()
 
     def set_trigger(self, trigger):
         self.trigger = trigger
+
+    def start_signal_check(self):
+        self.recording = True
+        self.device.start(self.samplingRate, self.acqChannel)
+        self.signal_thread = threading.Thread(target=self.signal_check)
+        self.signal_thread.start()
 
 
 if __name__ == '__main__':

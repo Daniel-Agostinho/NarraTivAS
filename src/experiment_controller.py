@@ -201,7 +201,8 @@ class Controller:
     
     def muxing_video_with_audio(self):
         recording_data_info = self.avrecorder.recorded_data_info
-        recording_folder = self.avrecorder.out_folder
+        recording_folder = self.avrecorder.session_folder
+        temp_folder = self.avrecorder.out_folder
 
         recorded_fps = recording_data_info['recorded_fps']
         camera_fps = recording_data_info['camera_fps']
@@ -212,12 +213,12 @@ class Controller:
 
             print("Re-encoding")
             cmd = f"ffmpeg -i {video_file} -r {str(recorded_fps)} " \
-                  f"-c:v libx264 -crf 10 -preset slow -c:a copy {os.path.join(recording_folder, 'temp_video2.avi')}"
+                  f"-c:v libx264 -crf 10 -preset slow -c:a copy {os.path.join(temp_folder, 'temp_video2.avi')}"
             os.system(cmd)
 
             print("Muxing")
             cmd = f"ffmpeg -y -ac 2 -channel_layout stereo -i {audio_file} " \
-                  f"-i {os.path.join(recording_folder, 'temp_video2.avi')} -c:v libx264 -crf 10 -preset slow " \
+                  f"-i {os.path.join(temp_folder, 'temp_video2.avi')} -c:v libx264 -crf 10 -preset slow " \
                   f"{os.path.join(recording_folder, 'session_recoder.avi')}"
             os.system(cmd)
 

@@ -114,7 +114,15 @@ class AudioRecorder:
 
 class AVrecorder:
     def __init__(self, out_folder, audio_device_idx=0, video_device_idx=0, audio_sampling_rate=44100):
-        self.out_folder = out_folder
+
+        self.out_folder = os.path.join(
+            out_folder,
+            'multimedia',
+        )
+        
+        os.mkdir(self.out_folder)
+
+        self.session_folder = out_folder
         self.video_recorder = None
         self.audio_recorder = None
         self.video_device = video_device_idx

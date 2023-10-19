@@ -53,7 +53,7 @@ class VideoRecorder:
         self.video_capture.release()
         self.writer.release()
         cv2.destroyAllWindows()
-        self.video_thread.join(5)
+        self.video_thread.join()
 
     def start(self):
         self.recording = True
@@ -105,7 +105,7 @@ class AudioRecorder:
             waveFile.setframerate(self.rate)
             waveFile.writeframes(b''.join(self.audio_frames))
             waveFile.close()
-            self.audio_thread.join(5)
+            self.audio_thread.join()
 
     def start(self):
         self.audio_thread = threading.Thread(target=self.record)
@@ -120,6 +120,7 @@ class AVrecorder:
         self.video_device = video_device_idx
         self.audio_device = audio_device_idx
         self.audio_sampling_rate = audio_sampling_rate
+        self.recorded_data_info = None
 
     def start(self):
         self.video_recorder = VideoRecorder(self.out_folder, video_device=self.video_device)
@@ -135,27 +136,15 @@ class AVrecorder:
         recorded_fps = number_of_video_frames / elapsed_time
 
         self.video_recorder.stop()
+
         self.save_video_parameters(number_of_video_frames, elapsed_time, recorded_fps, self.video_recorder.fps)
 
-        if abs(recorded_fps - self.video_recorder.fps) >= 0.01:
-            print("Re-encoding")
-            cmd = f"ffmpeg -i {self.video_recorder.file_name} -r {str(recorded_fps)} " \
-                  f"-c:v libx264 -crf 10 -preset slow -c:a copy {os.path.join(self.out_folder, 'temp_video2.avi')}"
-            os.system(cmd)
-
-            print("Muxing")
-            cmd = f"ffmpeg -y -ac 2 -channel_layout stereo -i {self.audio_recorder.file_name} " \
-                  f"-i {os.path.join(self.out_folder, 'temp_video2.avi')} -c:v libx264 -crf 10 -preset slow " \
-                  f"{os.path.join(self.out_folder, 'session_recoder.avi')}"
-            os.system(cmd)
-
-        else:
-            print("Normal recording\nMuxing")
-            cmd = f"ffmpeg -y -ac 2 -channel_layout stereo -i {self.audio_recorder.file_name} " \
-                  f"-i {self.video_recorder.file_name} -c:v libx264 -crf 10 -preset slow " \
-                  f"{os.path.join(self.out_folder, 'session_recoder.avi')}"
-            os.system(cmd)
-            print("..")
+        self.recorded_data_info = {
+            "recorded_fps": recorded_fps,
+            "camera_fps": self.video_recorder.fps,
+            "video_file_name": self.video_recorder.file_name,
+            "audio_file_name": self.audio_recorder.file_name,
+        }
 
     def clean_up(self):
         if os.path.isfile(os.path.join(self.out_folder, 'temp_video2.avi')):

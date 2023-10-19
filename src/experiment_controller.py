@@ -15,7 +15,7 @@ from signals.data_recording import RecordingDevice
 from plots.my_plots import Figure2
 from recording.multimedia import AVrecorder
 from utils.loggers import Logger
-from .utils import get_available_camaras, show_available_camaras, get_available_microphones, show_available_mics
+from .utils import *
 
 
 class Controller:
@@ -69,20 +69,20 @@ class Controller:
         print("\n*****Configuração dos dispositivos*****\n")
 
         # Escolher frequencia de aquisição
-        self.sampling_rate = self.set_sampling_rate()
+        self.sampling_rate = set_sampling_rate()
 
         # Escolher quais biosinais adquirir
-        self.acq_channels = self.set_acq_channels()
+        self.acq_channels = set_acq_channels()
         self.number_of_signals = len(self.acq_channels)
 
         # Definir o numero de bitalinos a usar
-        self.devices = self.set_bitalino_devices(self.acq_channels, self.sampling_rate, self.session_folder)
+        self.devices = set_bitalino_devices(self.acq_channels, self.sampling_rate, self.session_folder)
         
         # Escolher camara
-        self.video_idx = self.set_video_device()
+        self.video_idx = set_video_device()
 
         # Escolher microfone
-        self.audio_device_idx, self.audio_sampling_rate = self.set_audio_device()
+        self.audio_device_idx, self.audio_sampling_rate = set_audio_device()
 
         if self.audio_device_idx is None or self.video_idx is None:
             self.is_run = False
@@ -167,6 +167,8 @@ class Controller:
                         self.avrecorder.stop()
                         recording = False
 
+        self.muxing_video_with_audio()
+
         print("Fim da Sessão")
         #self.avrecorder.clean_up()
 
@@ -197,141 +199,36 @@ class Controller:
         start_thread = threading.Thread(target=start_all_devices)
         start_thread.start()
     
-    @staticmethod
-    def set_audio_device():
-        all_mics = get_available_microphones()
+    def muxing_video_with_audio(self):
+        recording_data_info = self.avrecorder.recorded_data_info
+        recording_folder = self.avrecorder.out_folder
 
-        if len(all_mics) <= 0:
-            return None, None
+        recorded_fps = recording_data_info['recorded_fps']
+        camera_fps = recording_data_info['camera_fps']
+        video_file = recording_data_info['video_file_name']
+        audio_file = recording_data_info['audio_file_name']
 
-        mapping_idx = {i: mic_key for i, mic_key in enumerate(list(all_mics.keys()))}
-        possible_mics = list(mapping_idx.keys())
+        if abs(recorded_fps - camera_fps) >= 0.01:
 
-        print("\nConfigurar dispositivo para adquirir audio:")
-        show_available_mics(all_mics)
-        device_idx = input("Selecione a camara que pretende: ")
+            print("Re-encoding")
+            cmd = f"ffmpeg -i {video_file} -r {str(recorded_fps)} " \
+                  f"-c:v libx264 -crf 10 -preset slow -c:a copy {os.path.join(recording_folder, 'temp_video2.avi')}"
+            os.system(cmd)
 
-        while not isinstance(device_idx, int):
-            try:
-                device_idx = int(device_idx)
-                if device_idx not in possible_mics:
-                    print(f"Dispositivo inváilido, selecione um dos seguintes dispositivos:\n")
-                    show_available_mics(all_mics)
-                    device_idx = input("Selecione a camara que pretende: ")
+            print("Muxing")
+            cmd = f"ffmpeg -y -ac 2 -channel_layout stereo -i {audio_file} " \
+                  f"-i {os.path.join(recording_folder, 'temp_video2.avi')} -c:v libx264 -crf 10 -preset slow " \
+                  f"{os.path.join(recording_folder, 'session_recoder.avi')}"
+            os.system(cmd)
 
-            except ValueError:
-                print(f"Dispositivo inváilido, selecione um dos seguintes dispositivos:\n")
-                show_available_mics(all_mics)
-                device_idx = input("Selecione a camara que pretende: ")
-
-        device_idx = mapping_idx[device_idx]
-        device_sampling_rate = all_mics[device_idx][1]
-
-        return device_idx, device_sampling_rate
-
-    @staticmethod
-    def set_sampling_rate():
-        sampling_rates = {10, 100, 1000}
-        sample_rate = str(input("Escolha o sample rate [10, 100, 1000]: "))
-
-        while not isinstance(sample_rate, int):
-            try:
-                sample_rate = int(sample_rate)
-
-                if sample_rate not in sampling_rates:
-                    print("\nFrequencias suportadas são apenas [10, 100, 1000]")
-                    sample_rate = str(input("Escolha o sample rate [10, 100, 1000]: "))
-
-            except ValueError:
-                print("\nFrequencias suportadas são apenas [10, 100, 1000]")
-                sample_rate = str(input("Escolha o sample rate [10, 100, 1000]: "))
-
-        return sample_rate
-
-    @staticmethod
-    def set_acq_channels():
-        acq_channels_options = {1, 2, 3}
-
-        acq_channels_map = {
-            1: [2],
-            2: [2, 5],
-            3: [0, 1, 2, 5],
-        }
-
-        print("\n1: EDA\n2: EDA + PPG\n3: Resp + ECG + EDA + PPG")
-        acq_channels = input("Selecione os biosinais que pretende adquirir: ")
-
-        while not isinstance(acq_channels, int):
-            try:
-                acq_channels = int(acq_channels)
-                if acq_channels not in acq_channels_options:
-                    print("\nSelecione uma das combinações disponiveis!")
-                    print("\n1: EDA\n2: EDA + PPG\n3: Resp + ECG + EDA + PPG")
-                    acq_channels = input("Selecione os biosinais que pretende adquirir: ")
-
-            except ValueError:
-                print("\nSelecione uma das combinações disponiveis!")
-                print("\n1: EDA\n2: EDA + PPG\n3: Resp + ECG + EDA + PPG")
-                acq_channels = input("Selecione os biosinais que pretende adquirir: ")
-
-        return acq_channels_map[acq_channels]
-
-    @staticmethod
-    def set_bitalino_devices(acq_channels, sampling_rate, session_folder):
-        number_of_devices = str(input("\nIntroduza o número de dispositivos: "))
-
-        while not isinstance(number_of_devices, int):
-            try:
-                number_of_devices = int(number_of_devices)
-
-            except ValueError:
-                print("O numero de dispositivos deve ser um numero inteiro (1, 2, 3, ...)")
-                number_of_devices = str(input("Introduza o número de dispositivos: "))
-
-        current_device_id = 1
-        devices = []
-        while len(devices) != number_of_devices:
-            print(f"\nConfigurar dispositivo {current_device_id}")
-            device_id = input(f"Introduza o id do {current_device_id} device: ")
-            device_name = input(f"Introduza o nome do dispositivo: ")
-
-            try:
-                new_device = RecordingDevice(device_name, device_id, acq_channels, sampling_rate, session_folder)
-
-                devices.append(new_device)
-                current_device_id += 1
-
-            except Exception:
-                print("\nNão foi possivel estabelecer esta ligação!\nTente outra vez.")
-
-        return devices
-
-    @staticmethod
-    def set_video_device():
-        available_camaras = get_available_camaras()
-
-        if len(available_camaras) <= 0:
-            return None
-        
-        possible_camaras = list(available_camaras.keys())
-        print("\nConfigurar dispositivo para adquirir video:")
-        show_available_camaras(available_camaras)
-        device_idx = input("Selecione a camara que pretende: ")
-
-        while not isinstance(device_idx, int):
-            try:
-                device_idx = int(device_idx)
-                if device_idx not in possible_camaras:
-                    print(f"Dispositivo inváilido, selecione um dos seguintes dispositivos:\n")
-                    show_available_camaras(available_camaras)
-                    device_idx = input("Selecione a camara que pretende: ")
-
-            except ValueError:
-                print(f"Dispositivo inváilido, selecione um dos seguintes dispositivos:\n")
-                show_available_camaras(available_camaras)
-                device_idx = input("Selecione a camara que pretende: ")
-
-        return device_idx
+        else:
+            print("Normal recording\nMuxing")
+            cmd = f"ffmpeg -y -ac 2 -channel_layout stereo -i {audio_file} " \
+                  f"-i {video_file} -c:v libx264 -crf 10 -preset slow " \
+                  f"{os.path.join(recording_folder, 'session_recoder.avi')}"
+            os.system(cmd)
+            print("..")
+        pass
 
 
 if __name__ == '__main__':

@@ -60,7 +60,6 @@ class RecordingDevice:
         while self.recording:
             try:
                 r = np.array(self.device.read(self.nSamples))
-                print(f"{self.name}: {r.shape}\n")
                 data_to_save = []
                 for signal in self.channel_list:
                     data = r[:, self.channel_list[signal]]

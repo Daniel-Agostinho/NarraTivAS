@@ -99,6 +99,12 @@ class RecordingDevice:
             self.device.stop()
             self.device.close()
 
+    def stop_signal_check(self):
+        if self.recording:
+            self.recording = False
+            self.signal_thread.join(5)
+            self.device.stop()
+
     def save_data(self, data):
         out_file = os.path.join(
             self.output_folder,

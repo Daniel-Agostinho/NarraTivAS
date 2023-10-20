@@ -103,7 +103,7 @@ class Controller:
                     try:
                         event_name = event.key.char
                         if event_name == "1":
-                            [device.stop() for device in self.devices]
+                            [device.stop_signal_check() for device in self.devices]
                             figure.stop()
                             break
 

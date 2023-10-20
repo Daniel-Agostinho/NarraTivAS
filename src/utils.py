@@ -1,6 +1,8 @@
+import os
+
 import pyaudio
 import configparser
-from pygrabber.dshow_graph import FilterGraph
+# from pygrabber.dshow_graph import FilterGraph
 from signals.data_recording import RecordingDevice
 import time
 
@@ -55,7 +57,7 @@ def show_available_mics(available_mics):
 def set_bitalino_devices(acq_channels, sampling_rate, session_folder):
 
     config = configparser.ConfigParser()
-    config.read("bitalino_config.ini")
+    config.read(os.path.join('src', "bitalino_config.ini"))
     session_data = config["Session"]
 
     if len(session_data) <= 0:
@@ -155,7 +157,6 @@ def set_acq_channels():
             acq_channels = input("Selecione os biosinais que pretende adquirir: ")
 
     return acq_channels_map[acq_channels]
-
 
 
 def set_video_device():

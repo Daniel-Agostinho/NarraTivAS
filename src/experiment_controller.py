@@ -63,6 +63,10 @@ class Controller:
         print("Nova sessão\n")
         self.session_id = input("ID da Sessão: ")
         self.session_folder = os.path.abspath(os.path.join(self.out_data_path, self.session_id))
+
+        if not os.path.isdir(self.session_folder):
+            os.makedirs(self.session_folder)
+
         self.logger = Logger(self.session_folder)
 
         # Configurar Bitalinos

@@ -1,7 +1,8 @@
-from pygrabber.dshow_graph import FilterGraph
 import pyaudio
-
+import configparser
+from pygrabber.dshow_graph import FilterGraph
 from signals.data_recording import RecordingDevice
+import time
 
 
 def get_available_camaras():
@@ -51,37 +52,31 @@ def show_available_mics(available_mics):
             print(f"{idx}: {available_mics[key][0]}")
 
 
-
 def set_bitalino_devices(acq_channels, sampling_rate, session_folder):
-        number_of_devices = str(input("\nIntroduza o número de dispositivos: "))
 
-        while not isinstance(number_of_devices, int):
+    config = configparser.ConfigParser()
+    config.read("bitalino_config.ini")
+    session_data = config["Session"]
+
+    if len(session_data) <= 0:
+        return None
+
+    devices = []
+    for key in session_data:
+        flag = True
+        while flag:
             try:
-                number_of_devices = int(number_of_devices)
-
-            except ValueError:
-                print("O numero de dispositivos deve ser um numero inteiro (1, 2, 3, ...)")
-                number_of_devices = str(input("Introduza o número de dispositivos: "))
-
-        current_device_id = 1
-        devices = []
-        while len(devices) != number_of_devices:
-            print(f"\nConfigurar dispositivo {current_device_id}")
-            device_id = input(f"Introduza o id do {current_device_id} device: ")
-            device_name = input(f"Introduza o nome do dispositivo: ")
-
-            try:
-                new_device = RecordingDevice(device_name, device_id, acq_channels, sampling_rate, session_folder)
-
+                new_device = RecordingDevice(key, session_data[key], acq_channels, sampling_rate, session_folder)
                 devices.append(new_device)
-                current_device_id += 1
+                flag = False
 
             except Exception:
                 print("\nNão foi possivel estabelecer esta ligação!\nTente outra vez.")
+                print("\nVolta a tentar conecção em 5 segundos")
+                time.sleep(5)
 
-        return devices
+    return devices
 
-   
 
 def set_audio_device():
     all_mics = get_available_microphones()

@@ -64,21 +64,24 @@ def set_bitalino_devices(acq_channels, sampling_rate, session_folder):
         return None
 
     devices = []
+    current_devices = {}
+
     for key in session_data:
         flag = True
         while flag:
             try:
-                print(f"Conectar o dispositivo {key}: {session_data[key]}\n")
+                print(f"Conectar o dispositivo {key}: {session_data[key]}")
                 new_device = RecordingDevice(key, session_data[key], acq_channels, sampling_rate, session_folder)
                 devices.append(new_device)
                 flag = False
+                current_devices[key] = session_data[key]
 
             except Exception:
                 print("\nNão foi possivel estabelecer esta ligação!\nTente outra vez.")
                 print("\nVolta a tentar conecção em 5 segundos")
                 time.sleep(5)
 
-    save_session_devices_labels(session_data, session_folder)
+    save_session_devices_labels(current_devices, session_folder)
     return devices
 
 

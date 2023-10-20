@@ -2,7 +2,7 @@ import os
 
 import pyaudio
 import configparser
-# from pygrabber.dshow_graph import FilterGraph
+from pygrabber.dshow_graph import FilterGraph
 from signals.data_recording import RecordingDevice
 import time
 

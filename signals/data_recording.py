@@ -73,6 +73,8 @@ class RecordingDevice:
                 print(f'Ligação perdida com dispositivo {self.name}')
                 self.recording = False
                 self.device.stop()
+                self.device.close()
+
 
     def signal_check(self):
         while self.recording:
@@ -95,6 +97,7 @@ class RecordingDevice:
             self.recording = False
             self.signal_thread.join(5)
             self.device.stop()
+            self.device.close()
 
     def save_data(self, data):
         out_file = os.path.join(

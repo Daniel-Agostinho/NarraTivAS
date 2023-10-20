@@ -1,10 +1,10 @@
 import os
-
 import pyaudio
 import configparser
 from pygrabber.dshow_graph import FilterGraph
 from signals.data_recording import RecordingDevice
 import time
+import json
 
 
 def get_available_camaras():
@@ -63,6 +63,8 @@ def set_bitalino_devices(acq_channels, sampling_rate, session_folder):
     if len(session_data) <= 0:
         return None
 
+    save_session_devices_labels(session_data, session_folder)
+
     devices = []
     for key in session_data:
         flag = True
@@ -79,6 +81,16 @@ def set_bitalino_devices(acq_channels, sampling_rate, session_folder):
                 time.sleep(5)
 
     return devices
+
+
+def save_session_devices_labels(config, session_folder):
+    file_name = os.path.join(
+        session_folder,
+        "devices_names.json"
+    )
+
+    with open(file_name, "w") as file:
+        json.dump(config, file)
 
 
 def set_audio_device():

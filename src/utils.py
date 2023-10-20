@@ -63,8 +63,6 @@ def set_bitalino_devices(acq_channels, sampling_rate, session_folder):
     if len(session_data) <= 0:
         return None
 
-    save_session_devices_labels(session_data, session_folder)
-
     devices = []
     for key in session_data:
         flag = True
@@ -80,6 +78,7 @@ def set_bitalino_devices(acq_channels, sampling_rate, session_folder):
                 print("\nVolta a tentar conecção em 5 segundos")
                 time.sleep(5)
 
+    save_session_devices_labels(session_data, session_folder)
     return devices
 
 

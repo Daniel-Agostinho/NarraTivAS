@@ -84,7 +84,7 @@ class Controller:
         # Escolher microfone
         self.audio_device_idx, self.audio_sampling_rate = set_audio_device()
 
-        if self.audio_device_idx is None or self.video_idx is None:
+        if self.audio_device_idx is None or self.video_idx is None or self.devices is None:
             self.is_run = False
             print('Este sistema não possui as condições para realizar esta actividade!')
 

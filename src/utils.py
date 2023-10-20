@@ -55,7 +55,7 @@ def show_available_mics(available_mics):
 
 
 def set_bitalino_devices(acq_channels, sampling_rate, session_folder):
-    print("Conectar os dispositivos!")
+    print("\nConectar os dispositivos!")
     config = configparser.ConfigParser()
     config.read(os.path.join('src', "bitalino_config.ini"))
     session_data = config["Session"]

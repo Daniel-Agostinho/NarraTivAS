@@ -39,7 +39,7 @@ def get_available_microphones():
         device_info = p.get_device_info_by_index(i)
         device_is_mic = device_info.get('maxInputChannels') > 0 and device_info.get('hostApi') == 0
         if device_is_mic:
-            all_devices[device_info.get('index')] = (device_info.get('name'), int(device_info.get('defaultSampleRate')))
+            all_devices[device_info.get('index')] = (device_info.get('name'), int(device_info.get('defaultSampleRate')), int(device_info.get('maxInputChannels')))
 
     return all_devices
 
@@ -106,7 +106,7 @@ def set_audio_device():
 
     print("\nConfigurar dispositivo para adquirir audio:")
     show_available_mics(all_mics)
-    device_idx = input("Selecione a camara que pretende: ")
+    device_idx = input("Selecione o microfone que pretende: ")
 
     while not isinstance(device_idx, int):
         try:
@@ -123,8 +123,9 @@ def set_audio_device():
 
     device_idx = mapping_idx[device_idx]
     device_sampling_rate = all_mics[device_idx][1]
+    device_number_of_channels = all_mics[device_idx][2]
 
-    return device_idx, device_sampling_rate
+    return device_idx, device_sampling_rate, device_number_of_channels
 
 
 def set_sampling_rate():

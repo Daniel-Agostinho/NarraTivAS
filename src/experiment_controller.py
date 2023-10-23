@@ -40,6 +40,7 @@ class Controller:
         # Variaveis multimedia
         self.audio_device_idx = None
         self.audio_sampling_rate = None
+        self.number_of_channels =None
         self.video_idx = None
         self.avrecorder = None
 
@@ -82,7 +83,7 @@ class Controller:
         self.video_idx = set_video_device()
 
         # Escolher microfone
-        self.audio_device_idx, self.audio_sampling_rate = set_audio_device()
+        self.audio_device_idx, self.audio_sampling_rate, self.number_of_channels = set_audio_device()
 
         if self.audio_device_idx is None or self.video_idx is None or self.devices is None:
             self.is_run = False
@@ -114,7 +115,7 @@ class Controller:
         print("\nBaseline")
         # Starting all data acquisitions
         self.avrecorder = AVrecorder(self.session_folder, video_device_idx=self.video_idx, 
-                                     audio_device_idx=self.audio_device_idx, audio_sampling_rate=self.audio_sampling_rate)
+                                     audio_device_idx=self.audio_device_idx, audio_sampling_rate=self.audio_sampling_rate, audio_channels=self.number_of_channels)
 
         self.logger.log_trigger(0)
         self.avrecorder.start()

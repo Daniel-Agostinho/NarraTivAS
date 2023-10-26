@@ -11,7 +11,11 @@ def merge_video_audio(session_data, session_name):
         session_data,
         session_name,
     )
-
+    
+    if not os.path.isdir(session_folder):
+        print("Não há sessões com esse nome!")
+        return
+    
     multimedia_folder = os.path.join(
         session_folder,
         "multimedia",
@@ -53,9 +57,6 @@ def merge_video_audio(session_data, session_name):
 
 
 if __name__ == '__main__':
-    parser = argparse.ArgumentParser(description="Combine session Video and Audio")
-    parser.add_argument("--date-path", required=True, help="Date of session")
-    parser.add_argument("--session-path", required=True, help="Session name")
-
-    args = parser.parse_args(sys.argv[1:])
-    merge_video_audio(args.date_path, args.session_path)
+    session_date = input("Session data: ")
+    session_name = input("Session name: ")
+    merge_video_audio(session_date, session_name)

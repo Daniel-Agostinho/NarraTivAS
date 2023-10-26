@@ -168,7 +168,7 @@ class Controller:
                         self.avrecorder.stop()
                         recording = False
 
-        self.muxing_video_with_audio()
+        #self.muxing_video_with_audio()
 
         print("Fim da Sessão")
         #self.avrecorder.clean_up()
@@ -230,7 +230,6 @@ class Controller:
                   f"{os.path.join(recording_folder, 'session_recoder.avi')}"
             os.system(cmd)
             print("..")
-        pass
 
 
 if __name__ == '__main__':

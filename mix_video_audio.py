@@ -1,6 +1,4 @@
 import os
-import sys
-import argparse
 import json
 
 
@@ -58,5 +56,5 @@ def merge_video_audio(session_data, session_name):
 
 if __name__ == '__main__':
     session_date = input("Session data: ")
-    session_name = input("Session name: ")
-    merge_video_audio(session_date, session_name)
+    session_id = input("Session name: ")
+    merge_video_audio(session_date, session_id)

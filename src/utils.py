@@ -1,7 +1,10 @@
-from pygrabber.dshow_graph import FilterGraph
+import os
 import pyaudio
-
+import configparser
+from pygrabber.dshow_graph import FilterGraph
 from signals.data_recording import RecordingDevice
+import time
+import json
 
 
 def get_available_camaras():
@@ -36,7 +39,7 @@ def get_available_microphones():
         device_info = p.get_device_info_by_index(i)
         device_is_mic = device_info.get('maxInputChannels') > 0 and device_info.get('hostApi') == 0
         if device_is_mic:
-            all_devices[device_info.get('index')] = (device_info.get('name'), int(device_info.get('defaultSampleRate')))
+            all_devices[device_info.get('index')] = (device_info.get('name'), int(device_info.get('defaultSampleRate')), int(device_info.get('maxInputChannels')))
 
     return all_devices
 
@@ -51,37 +54,46 @@ def show_available_mics(available_mics):
             print(f"{idx}: {available_mics[key][0]}")
 
 
-
 def set_bitalino_devices(acq_channels, sampling_rate, session_folder):
-        number_of_devices = str(input("\nIntroduza o número de dispositivos: "))
+    print("\nConectar os dispositivos!")
+    config = configparser.ConfigParser()
+    config.read(os.path.join('src', "bitalino_config.ini"))
+    session_data = config["Session"]
 
-        while not isinstance(number_of_devices, int):
+    if len(session_data) <= 0:
+        return None
+
+    devices = []
+    current_devices = {}
+
+    for key in session_data:
+        flag = True
+        while flag:
             try:
-                number_of_devices = int(number_of_devices)
-
-            except ValueError:
-                print("O numero de dispositivos deve ser um numero inteiro (1, 2, 3, ...)")
-                number_of_devices = str(input("Introduza o número de dispositivos: "))
-
-        current_device_id = 1
-        devices = []
-        while len(devices) != number_of_devices:
-            print(f"\nConfigurar dispositivo {current_device_id}")
-            device_id = input(f"Introduza o id do {current_device_id} device: ")
-            device_name = input(f"Introduza o nome do dispositivo: ")
-
-            try:
-                new_device = RecordingDevice(device_name, device_id, acq_channels, sampling_rate, session_folder)
-
+                print(f"Conectar o dispositivo {key}: {session_data[key]}")
+                new_device = RecordingDevice(key, session_data[key], acq_channels, sampling_rate, session_folder)
                 devices.append(new_device)
-                current_device_id += 1
+                flag = False
+                current_devices[key] = session_data[key]
 
             except Exception:
                 print("\nNão foi possivel estabelecer esta ligação!\nTente outra vez.")
+                print("\nVolta a tentar conecção em 5 segundos")
+                time.sleep(5)
 
-        return devices
+    save_session_devices_labels(current_devices, session_folder)
+    return devices
 
-   
+
+def save_session_devices_labels(config, session_folder):
+    file_name = os.path.join(
+        session_folder,
+        "devices_names.json"
+    )
+
+    with open(file_name, "w") as file:
+        json.dump(config, file)
+
 
 def set_audio_device():
     all_mics = get_available_microphones()
@@ -94,7 +106,7 @@ def set_audio_device():
 
     print("\nConfigurar dispositivo para adquirir audio:")
     show_available_mics(all_mics)
-    device_idx = input("Selecione a camara que pretende: ")
+    device_idx = input("Selecione o microfone que pretende: ")
 
     while not isinstance(device_idx, int):
         try:
@@ -111,8 +123,9 @@ def set_audio_device():
 
     device_idx = mapping_idx[device_idx]
     device_sampling_rate = all_mics[device_idx][1]
+    device_number_of_channels = all_mics[device_idx][2]
 
-    return device_idx, device_sampling_rate
+    return device_idx, device_sampling_rate, device_number_of_channels
 
 
 def set_sampling_rate():
@@ -160,7 +173,6 @@ def set_acq_channels():
             acq_channels = input("Selecione os biosinais que pretende adquirir: ")
 
     return acq_channels_map[acq_channels]
-
 
 
 def set_video_device():

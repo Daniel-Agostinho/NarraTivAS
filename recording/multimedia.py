@@ -113,7 +113,7 @@ class AudioRecorder:
 
 
 class AVrecorder:
-    def __init__(self, out_folder, audio_device_idx=0, video_device_idx=0, audio_sampling_rate=44100):
+    def __init__(self, out_folder, audio_device_idx=0, video_device_idx=0, audio_sampling_rate=44100, audio_channels=2):
 
         self.out_folder = os.path.join(
             out_folder,
@@ -128,11 +128,12 @@ class AVrecorder:
         self.video_device = video_device_idx
         self.audio_device = audio_device_idx
         self.audio_sampling_rate = audio_sampling_rate
+        self.audio_channels = audio_channels
         self.recorded_data_info = None
 
     def start(self):
         self.video_recorder = VideoRecorder(self.out_folder, video_device=self.video_device)
-        self.audio_recorder = AudioRecorder(self.out_folder, rate=self.audio_sampling_rate, device_idx=self.audio_device)
+        self.audio_recorder = AudioRecorder(self.out_folder, rate=self.audio_sampling_rate, device_idx=self.audio_device, channels=self.audio_channels)
 
         self.audio_recorder.start()
         self.video_recorder.start()
@@ -144,15 +145,14 @@ class AVrecorder:
         recorded_fps = number_of_video_frames / elapsed_time
 
         self.video_recorder.stop()
-
-        self.save_video_parameters(number_of_video_frames, elapsed_time, recorded_fps, self.video_recorder.fps)
-
         self.recorded_data_info = {
             "recorded_fps": recorded_fps,
             "camera_fps": self.video_recorder.fps,
             "video_file_name": self.video_recorder.file_name,
             "audio_file_name": self.audio_recorder.file_name,
         }
+
+        self.save_video_parameters(self.recorded_data_info)
 
     def clean_up(self):
         if os.path.isfile(os.path.join(self.out_folder, 'temp_video2.avi')):
@@ -161,13 +161,7 @@ class AVrecorder:
         os.remove(self.video_recorder.file_name)
         os.remove(self.audio_recorder.file_name)
 
-    def save_video_parameters(self, number_of_video_frames, elapsed_time, recorded_fps, camera_fps):
-        out_data = {
-            'Number_of_frames': number_of_video_frames,
-            'Elapsed_time': elapsed_time,
-            'Recorded_fps': recorded_fps,
-            'Camera_fps_setup': camera_fps,
-        }
+    def save_video_parameters(self, out_data):
 
         out_file_name = os.path.join(
             self.out_folder,

@@ -40,6 +40,7 @@ class Controller:
         # Variaveis multimedia
         self.audio_device_idx = None
         self.audio_sampling_rate = None
+        self.number_of_channels =None
         self.video_idx = None
         self.avrecorder = None
 
@@ -62,7 +63,7 @@ class Controller:
 
         print("Nova sessão\n")
         self.session_id = input("ID da Sessão: ")
-        self.session_folder = os.path.join(self.out_data_path, self.session_id)
+        self.session_folder = os.path.abspath(os.path.join(self.out_data_path, self.session_id))
         self.logger = Logger(self.session_folder)
 
         # Configurar Bitalinos
@@ -82,9 +83,9 @@ class Controller:
         self.video_idx = set_video_device()
 
         # Escolher microfone
-        self.audio_device_idx, self.audio_sampling_rate = set_audio_device()
+        self.audio_device_idx, self.audio_sampling_rate, self.number_of_channels = set_audio_device()
 
-        if self.audio_device_idx is None or self.video_idx is None:
+        if self.audio_device_idx is None or self.video_idx is None or self.devices is None:
             self.is_run = False
             print('Este sistema não possui as condições para realizar esta actividade!')
 
@@ -103,7 +104,7 @@ class Controller:
                     try:
                         event_name = event.key.char
                         if event_name == "1":
-                            [device.stop() for device in self.devices]
+                            [device.stop_signal_check() for device in self.devices]
                             figure.stop()
                             break
 
@@ -114,7 +115,7 @@ class Controller:
         print("\nBaseline")
         # Starting all data acquisitions
         self.avrecorder = AVrecorder(self.session_folder, video_device_idx=self.video_idx, 
-                                     audio_device_idx=self.audio_device_idx, audio_sampling_rate=self.audio_sampling_rate)
+                                     audio_device_idx=self.audio_device_idx, audio_sampling_rate=self.audio_sampling_rate, audio_channels=self.number_of_channels)
 
         self.logger.log_trigger(0)
         self.avrecorder.start()
@@ -167,7 +168,7 @@ class Controller:
                         self.avrecorder.stop()
                         recording = False
 
-        self.muxing_video_with_audio()
+        #self.muxing_video_with_audio()
 
         print("Fim da Sessão")
         #self.avrecorder.clean_up()
@@ -229,7 +230,6 @@ class Controller:
                   f"{os.path.join(recording_folder, 'session_recoder.avi')}"
             os.system(cmd)
             print("..")
-        pass
 
 
 if __name__ == '__main__':

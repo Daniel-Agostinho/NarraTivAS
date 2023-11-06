@@ -24,6 +24,17 @@ def merge_video_audio(session_data, session_name):
         "Video_parameters.json",
     )
 
+    if not os.path.isfile(video_parameters_fpath):
+        print("Não há ficheiro")
+        print("Normal recording\nMuxing")
+
+        cmd = f"ffmpeg -y -ac 2 -channel_layout stereo -i session_audio.wav " \
+              f"-i session_video.avi -c:v libx264 -crf 10 -preset slow " \
+              f"{os.path.join(session_folder, 'session_recoder.avi')}"
+        os.system(cmd)
+        print("..")
+        return
+
     with open(video_parameters_fpath, 'r') as file:
         video_data = json.load(file)
 

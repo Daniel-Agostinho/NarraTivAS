@@ -29,7 +29,7 @@ def merge_video_audio(session_data, session_name):
         print("Normal recording\nMuxing")
 
         cmd = f"ffmpeg -y -ac 2 -channel_layout stereo -i session_audio.wav " \
-              f"-i session_video.avi -c:v libx264 -crf 10 -preset slow " \
+              f"-i session_video.avi -c:v libx264 -crf 10 " \
               f"{os.path.join(session_folder, 'session_recoder.avi')}"
         os.system(cmd)
         print("..")

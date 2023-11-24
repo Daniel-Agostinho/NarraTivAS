@@ -1,19 +1,19 @@
 %% Data Import
 close all; clear; clc
 
-path = 'Autismo';
+path = 'Data';
 files = dir(path);
-subjects = {files(3:end).name};%DS: 3 corresponde às 3 pastas mães que o código deve excluir
+subjects = {files(3:end).name}; %DS: 3 corresponde às 3 pastas mães que o código deve excluir
 
-%for i = 1:size(subjects) %DS: size - tamanho dos sujeitos a correr no código
-    importData(subjects{1});
-%end
+visit = 'pre'; % change as needed {'pre or 'pos'}
 
-cd 'C:\NarraTivAS'% DS acrescentei
+for i = 1:length(subjects) %DS: size - tamanho dos sujeitos a correr no código
+    importData(subjects{i}, visit);
+end
 
 %% Load Subjects
 
-data_folder = 'Raw'; % change here as needed {'Raw' or 'Clean'}
+data_folder = 'Clean'; % change here as needed {'Raw' or 'Clean'}
 files = dir(fullfile(data_folder, '*.mat'));
 for i = 1:size(files)
     Subject(i) = load(fullfile(data_folder, files(i).name));
@@ -27,10 +27,18 @@ end
 
 %% Preprocessing
 
-path = 'Autismo';
+path = 'Data';
 files = dir(path);
 subjects = {files(3:end).name}; %DS: 3 corresponde às 3 pastas mães que o código deve excluir
 
-for i = 1:size(Subject, 1)
+for i = 1:size(Subject, 2)
     preprocess(Subject(i), subjects{i});
 end
+
+%% Display Clean Data
+
+for i = 1:size(Subject,2)
+    
+    disp_clean_data(Subject(i));
+
+    endg

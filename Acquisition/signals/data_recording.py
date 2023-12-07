@@ -12,6 +12,7 @@ class RecordingDevice:
         self.samplingRate = samplingRate
         self.nSamples = samplingRate
         self.device = BITalino(address, timeout=10)
+        self.sample = 1
 
         if len(acqChannel) == 4:
             self.signal_data = {
@@ -70,13 +71,13 @@ class RecordingDevice:
                     data_to_save.append(data.tolist())
 
                 self.save_data(np.asarray(data_to_save).transpose(), timestamp)
+                self.sample += self.nSamples
 
             except:
                 print(f'Ligação perdida com dispositivo {self.name}')
                 self.recording = False
                 self.device.stop()
                 self.device.close()
-
 
     def signal_check(self):
         while self.recording:
@@ -119,13 +120,15 @@ class RecordingDevice:
             if not file_exist:
                 header = self.data_header
                 header.append("Trigger")
-                header.insert(0, "Time")
+                header.insert(0, "Sample")
+                header.insert(1, "Time")
                 header = "\t".join(header)
                 file.write(f"{header}\n")
 
-            text_data = np.asarray([(str(time_stamp), str(*x), str(self.trigger)) for x in data], dtype=str)
+            samples_id = np.arange(self.sample, self.sample + self.nSamples)
+            text_data = np.asarray([(y, time_stamp, *x, self.trigger) for y, x in zip(samples_id, data)], dtype=str)
             text_to_save = "\n".join("\t".join(x) for x in text_data)
-            file.write(text_to_save)
+            file.write(f"{text_to_save}\n")
 
         self.trigger = 0
 

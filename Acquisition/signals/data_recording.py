@@ -123,8 +123,10 @@ class RecordingDevice:
                 header = "\t".join(header)
                 file.write(f"{header}\n")
 
-            text_to_save = f'\t{self.trigger}\n'.join(f'\t{time_stamp}'.join(f'{x}' for x in y) for y in data)
-            file.write(f"{text_to_save}\t{self.trigger}\n")
+            text_data = [(time_stamp, *x, self.trigger, "\n") for x in data]
+
+            for out_data in text_data:
+                file.write(out_data)
 
         self.trigger = 0
 

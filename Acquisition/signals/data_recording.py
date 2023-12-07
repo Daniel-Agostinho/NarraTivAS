@@ -119,7 +119,7 @@ class RecordingDevice:
             if not file_exist:
                 header = self.data_header
                 header.append("Trigger")
-                header.insert("Time", 0)
+                header.insert(0, "Time")
                 header = "\t".join(header)
                 file.write(f"{header}\n")
 

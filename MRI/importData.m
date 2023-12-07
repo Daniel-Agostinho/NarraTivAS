@@ -1,25 +1,31 @@
-function importData(subject)
+function importData(subject, visit)
+%% Import NarraTivAS MRI data
+%
+% INPUTS:
+%
+% subject = Subject's ID
+% visit = Visit's code {'pre' or 'pos'}
 
-filesBIOPAC = dir(fullfile('Autismo', subject, 'BIOPAC', '\*.mat'));
+filesBIOPAC = dir(fullfile('Data', subject, 'BIOPAC', '\*.mat'));
 filesBIOPAC([filesBIOPAC.isdir]) = [];
-filesSIEMENS = dir(fullfile('Autismo', subject, 'MRI', filesep));
+filesSIEMENS = dir(fullfile('Data', subject, 'MRI', filesep));
 filesSIEMENS([filesSIEMENS.isdir]) = [];
 
 for i = 1:3
     if i == 1
-        pat = 'run1';
+        run = 'run1';
     elseif i == 2
-        pat = 'run2';
+        run = 'run2';
     else 
-        pat = 'run3';
+        run = 'run3';
     end
 
     filePULS = [];
     fileRESP = [];
     
     for j = 1:size(filesBIOPAC, 1)
-        if contains(filesBIOPAC(j).name, pat)
-            acq = load(fullfile('Autismo', subject, 'BIOPAC', filesBIOPAC(j).name));
+        if contains(filesBIOPAC(j).name, run, 'IgnoreCase', true)
+            acq = load(fullfile('Data', subject, 'BIOPAC', filesBIOPAC(j).name));
             break
         end
     end
@@ -58,19 +64,18 @@ for i = 1:3
         
         clear acq
     end
+
+    % Get physiological data using PhysIO
     
     for k = 1:size(filesSIEMENS, 1)
-        if contains(filesSIEMENS(k).name, pat) && contains(filesSIEMENS(k).name, 'puls')
-            filePULS = fullfile('Autismo', subject, 'MRI', filesSIEMENS(k).name);
-        elseif contains(filesSIEMENS(k).name, pat) && contains(filesSIEMENS(k).name, 'resp')
-            fileRESP = fullfile('Autismo', subject, 'MRI', filesSIEMENS(k).name);
+        if contains(filesSIEMENS(k).name, run) && contains(filesSIEMENS(k).name, 'puls')
+            filePULS = fullfile('Data', subject, 'MRI', filesSIEMENS(k).name);
+        elseif contains(filesSIEMENS(k).name, run) && contains(filesSIEMENS(k).name, 'resp')
+            fileRESP = fullfile('Data', subject, 'MRI', filesSIEMENS(k).name);
         end
     end
 
-    if ~isempty(fileRESP) || ~isempty(filePULS)
-        sqpar.Nscans = Nii_files_open(subject, i);
-    end
-    sqpar.Nscans = 637;
+    sqpar.Nscans = get_number_scans(subject, visit, run);
     sqpar.TR = 1;
     log_files.cardiac = filePULS;
     log_files.respiration = fileRESP;
@@ -83,39 +88,39 @@ for i = 1:3
     verbose.fig_handles = zeros(1, 0);
     verbose.process_log = cell(0, 1);
 
-    %[PPG, RESP, tSIEMENS, ~] = tapas_physio_read_physlogfiles_siemens(...
-     %   log_files, 'PPU');
     [PPG, RESP, tSIEMENS, ~] = tapas_physio_read_physlogfiles_siemens(log_files, 'PPU', verbose, 'sqpar', sqpar);
-
-    if ~isempty(tSIEMENS)
-        Run(i).fSIEMENS = 1/round(tSIEMENS(2), 4);
-    else
-        Run(i).fSIEMENS = [];
-    end
     
-    % if n_scans*Run(i).fSIEMENS > length(PPG)
-    %     Run(i).PPG = [];
-    % else
-    %     Run(i).PPG = PPG(end-n_scans*Run(i).fSIEMENS:end);
-    %     n_samples = length(Run(i).PPG);
-    % end
-    % 
-    % if n_scans*Run(i).fSIEMENS > length(RESP)
-    %     Run(i).RESP = [];
-    % else
-    %     Run(i).RESP = RESP(end-n_scans*Run(i).fSIEMENS:end);
-    %     n_samples = length(Run(i).RESP);
-    % end
-    % 
-    % if ~isempty(Run(i).PPG) || ~isempty(Run(i).RESP) 
-    %     Run(i).tSIEMENS = (0:round(tSIEMENS(2), 4):(n_samples - 1)/Run(i).fSIEMENS)';
-    % else
-    %     Run(i).tSIEMENS = [];
-    % end
+    Run(i).RESP = RESP(tSIEMENS >= 0);
+
+    Run(i).PPG = PPG(tSIEMENS >= 0);
+
+    Run(i).tSIEMENS = tSIEMENS(tSIEMENS >= 0);
+
+    if ~isempty(Run(i).tSIEMENS)
+        
+        Run(i).fSIEMENS = 1/(Run(i).tSIEMENS(2) - Run(i).tSIEMENS(1));
+    
+    else
+        
+        Run(i).fSIEMENS = NaN;
+    
+    end
 
     Run(i).ID = subject;
 end
 
 save(fullfile('Raw', sprintf('%s', subject)), 'Run', '-v7.3')
    
+end
+
+function n_scans = get_number_scans(subject, visit, run)
+
+    scans_table = readtable('n_scans.xlsx');
+
+    file_name = [subject, '_', visit, '_', run];
+
+    idx = find(contains(scans_table.file_name, file_name));
+
+    n_scans = scans_table.n_scans(idx);
+
 end

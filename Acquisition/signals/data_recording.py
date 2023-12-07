@@ -2,6 +2,7 @@ import os
 import numpy as np
 import threading
 from bitalino import BITalino
+import datetime as dt
 
 
 class RecordingDevice:
@@ -11,6 +12,7 @@ class RecordingDevice:
         self.samplingRate = samplingRate
         self.nSamples = samplingRate
         self.device = BITalino(address, timeout=10)
+        self.sample = 1
 
         if len(acqChannel) == 4:
             self.signal_data = {
@@ -59,6 +61,7 @@ class RecordingDevice:
     def record(self):
         while self.recording:
             try:
+                timestamp = dt.datetime.now().strftime('%H:%M:%S.%f')
                 r = np.array(self.device.read(self.nSamples))
                 data_to_save = []
                 for signal in self.channel_list:
@@ -67,14 +70,14 @@ class RecordingDevice:
                         data = self.convert_units(data)
                     data_to_save.append(data.tolist())
 
-                self.save_data(np.asarray(data_to_save).transpose())
+                self.save_data(np.asarray(data_to_save).transpose(), timestamp)
+                self.sample += self.nSamples
 
             except:
                 print(f'Ligação perdida com dispositivo {self.name}')
                 self.recording = False
                 self.device.stop()
                 self.device.close()
-
 
     def signal_check(self):
         while self.recording:
@@ -105,7 +108,7 @@ class RecordingDevice:
             self.signal_thread.join(5)
             self.device.stop()
 
-    def save_data(self, data):
+    def save_data(self, data, time_stamp):
         out_file = os.path.join(
             self.output_folder,
             f"{self.name}.txt"
@@ -117,11 +120,15 @@ class RecordingDevice:
             if not file_exist:
                 header = self.data_header
                 header.append("Trigger")
+                header.insert(0, "Sample")
+                header.insert(1, "Time")
                 header = "\t".join(header)
                 file.write(f"{header}\n")
 
-            text_to_save = f'\t{self.trigger}\n'.join('\t'.join(f'{x}' for x in y) for y in data)
-            file.write(f"{text_to_save}\t{self.trigger}\n")
+            samples_id = np.arange(self.sample, self.sample + self.nSamples)
+            text_data = np.asarray([(y, time_stamp, *x, self.trigger) for y, x in zip(samples_id, data)], dtype=str)
+            text_to_save = "\n".join("\t".join(x) for x in text_data)
+            file.write(f"{text_to_save}\n")
 
         self.trigger = 0
 

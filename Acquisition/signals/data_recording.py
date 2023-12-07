@@ -2,6 +2,7 @@ import os
 import numpy as np
 import threading
 from bitalino import BITalino
+import datetime as dt
 
 
 class RecordingDevice:
@@ -59,6 +60,7 @@ class RecordingDevice:
     def record(self):
         while self.recording:
             try:
+                timestamp = dt.datetime.now().strftime('%H:%M:%S.%f')
                 r = np.array(self.device.read(self.nSamples))
                 data_to_save = []
                 for signal in self.channel_list:
@@ -67,7 +69,7 @@ class RecordingDevice:
                         data = self.convert_units(data)
                     data_to_save.append(data.tolist())
 
-                self.save_data(np.asarray(data_to_save).transpose())
+                self.save_data(np.asarray(data_to_save).transpose(), timestamp)
 
             except:
                 print(f'Ligação perdida com dispositivo {self.name}')
@@ -105,7 +107,7 @@ class RecordingDevice:
             self.signal_thread.join(5)
             self.device.stop()
 
-    def save_data(self, data):
+    def save_data(self, data, time_stamp):
         out_file = os.path.join(
             self.output_folder,
             f"{self.name}.txt"
@@ -117,10 +119,11 @@ class RecordingDevice:
             if not file_exist:
                 header = self.data_header
                 header.append("Trigger")
+                header.index("Time", 0)
                 header = "\t".join(header)
                 file.write(f"{header}\n")
 
-            text_to_save = f'\t{self.trigger}\n'.join('\t'.join(f'{x}' for x in y) for y in data)
+            text_to_save = f'\t{self.trigger}\n'.join(f'\t{time_stamp}'.join(f'{x}' for x in y) for y in data)
             file.write(f"{text_to_save}\t{self.trigger}\n")
 
         self.trigger = 0

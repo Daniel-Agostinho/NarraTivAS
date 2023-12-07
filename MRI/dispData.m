@@ -10,12 +10,14 @@ function dispData(Subject)
             run = 'RUN3';
         end
         
-        labels = unique(Subject.Run(j).Trig);
+        if ~isempty(Subject.Run(j).Trig)
+
+            labels = unique(Subject.Run(j).Trig);
+
+        end
 
         labels_triggers = {'Autobiographic', 'Neutral'};
 
-
-        
         color = {'c', 'm'};
         
         HR_mean(1:size(Subject.Run(j).trigLocs), 1) = mean(Subject.Run(j).HR);
@@ -26,7 +28,15 @@ function dispData(Subject)
         figure; sgtitle(sprintf('%s, %s', Subject.Run(j).ID, run));
         ax1 = subplot(221); hold on; plot(Subject.Run(j).tBIOPAC, Subject.Run(j).HR, 'k'); axis tight; title('Heart Rate'); xlabel('time (s)'); ylabel('Heart Rate (bpm)');
         
-        ax2 = subplot(222); hold on; plot(Subject.Run(j).tBIOPAC, Subject.Run(j).EDA, 'k'); axis tight; title('EDA'); xlabel('time (s)'); ylabel('microSiemens');
+        if ~isempty(Subject.Run(j).EDA)
+
+            ax2 = subplot(222); hold on; plot(Subject.Run(j).tBIOPAC, Subject.Run(j).EDA, 'k'); axis tight; title('EDA'); xlabel('time (s)'); ylabel('microSiemens');
+        
+        else
+
+            ax2 = subplot(222);
+
+        end
 
         ax3 = subplot(223); hold on; plot(Subject.Run(j).tSIEMENS, Subject.Run(j).PPG, 'k'); axis tight; title('PPG'); xlabel('time (s)'); ylabel('PPG (A.U.)');
         
@@ -34,7 +44,11 @@ function dispData(Subject)
         
         for a = 1:size(labels,1)
             axes(ax1); plot(Subject.Run(j).trigLocs(Subject.Run(j).Trig == labels(a)), HR_mean(Subject.Run(j).Trig == labels(a)), '|', 'MarkerSize', 60, 'LineWidth', 2, 'MarkerEdgeColor', color{a});
-            axes(ax2); plot(Subject.Run(j).trigLocs(Subject.Run(j).Trig == labels(a)), EDA_mean(Subject.Run(j).Trig == labels(a)), '|', 'MarkerSize', 60, 'LineWidth', 2, 'MarkerEdgeColor', color{a});
+            if ~isempty(Subject.Run(j).EDA)
+            
+                axes(ax2); plot(Subject.Run(j).trigLocs(Subject.Run(j).Trig == labels(a)), EDA_mean(Subject.Run(j).Trig == labels(a)), '|', 'MarkerSize', 60, 'LineWidth', 2, 'MarkerEdgeColor', color{a});
+            
+            end
             axes(ax3); plot(Subject.Run(j).trigLocs(Subject.Run(j).Trig == labels(a)), PPG_mean(Subject.Run(j).Trig == labels(a)), '|', 'MarkerSize', 60, 'LineWidth', 2, 'MarkerEdgeColor', color{a});
             axes(ax4); plot(Subject.Run(j).trigLocs(Subject.Run(j).Trig == labels(a)), RESP_mean(Subject.Run(j).Trig == labels(a)), '|', 'MarkerSize', 60, 'LineWidth', 2, 'MarkerEdgeColor', color{a});
         end

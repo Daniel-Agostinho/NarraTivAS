@@ -123,10 +123,9 @@ class RecordingDevice:
                 header = "\t".join(header)
                 file.write(f"{header}\n")
 
-            text_data = [(time_stamp, *x, self.trigger, "\n") for x in data]
-
-            for out_data in text_data:
-                file.write(out_data)
+            text_data = np.asarray([(str(time_stamp), str(*x), str(self.trigger)) for x in data], dtype=str)
+            text_to_save = "\n".join("\t".join(x) for x in text_data)
+            file.write(text_to_save)
 
         self.trigger = 0
 

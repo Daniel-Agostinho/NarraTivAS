@@ -1,6 +1,6 @@
 %% Data Import
 close all; clear; clc
-% test
+
 path = 'Data';
 files = dir(path);
 subjects = {files(3:end).name}; %DS: 3 corresponde às 3 pastas mães que o código deve excluir

@@ -6,9 +6,9 @@ function importData(subject, visit)
 % subject = Subject's ID
 % visit = Visit's code {'pre' or 'pos'}
 
-filesBIOPAC = dir(fullfile('Data', subject, 'BIOPAC', '\*.mat'));
+filesBIOPAC = dir(fullfile('Autismo', subject, 'BIOPAC', '\*.mat'));
 filesBIOPAC([filesBIOPAC.isdir]) = [];
-filesSIEMENS = dir(fullfile('Data', subject, 'MRI', filesep));
+filesSIEMENS = dir(fullfile('Autismo', subject, 'MRI', filesep));
 filesSIEMENS([filesSIEMENS.isdir]) = [];
 
 for i = 1:3
@@ -25,7 +25,7 @@ for i = 1:3
     
     for j = 1:size(filesBIOPAC, 1)
         if contains(filesBIOPAC(j).name, run, 'IgnoreCase', true)
-            acq = load(fullfile('Data', subject, 'BIOPAC', filesBIOPAC(j).name));
+            acq = load(fullfile('Autismo', subject, 'BIOPAC', filesBIOPAC(j).name));
             break
         end
     end
@@ -69,9 +69,9 @@ for i = 1:3
     
     for k = 1:size(filesSIEMENS, 1)
         if contains(filesSIEMENS(k).name, run) && contains(filesSIEMENS(k).name, 'puls')
-            filePULS = fullfile('Data', subject, 'MRI', filesSIEMENS(k).name);
+            filePULS = fullfile('Autismo', subject, 'MRI', filesSIEMENS(k).name);
         elseif contains(filesSIEMENS(k).name, run) && contains(filesSIEMENS(k).name, 'resp')
-            fileRESP = fullfile('Data', subject, 'MRI', filesSIEMENS(k).name);
+            fileRESP = fullfile('Autismo', subject, 'MRI', filesSIEMENS(k).name);
         end
     end
 
@@ -107,6 +107,10 @@ for i = 1:3
     end
 
     Run(i).ID = subject;
+end
+
+if not(isfolder('Raw'))
+    mkdir(fullfile('Raw'));
 end
 
 save(fullfile('Raw', sprintf('%s', subject)), 'Run', '-v7.3')

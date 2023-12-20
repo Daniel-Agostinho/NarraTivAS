@@ -73,6 +73,10 @@ filt_Subject.Run = rmfield(filt_Subject.Run, {'tSIEMENS', 'fSIEMENS'});
 
     Run = filt_Subject.Run;
 
+    if not(isfolder('Clean'))
+        mkdir(fullfile('Clean'));
+    end
+
     save(fullfile('Clean', sprintf('%s', subject)), 'Run', '-v7.3')
    
 end

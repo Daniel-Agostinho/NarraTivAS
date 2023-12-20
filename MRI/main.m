@@ -1,7 +1,7 @@
 %% Data Import
 close all; clear; clc
 
-path = 'Data';
+path = 'Autismo';
 files = dir(path);
 subjects = {files(3:end).name}; %DS: 3 corresponde às 3 pastas mães que o código deve excluir
 
@@ -27,7 +27,7 @@ end
 
 %% Preprocessing
 
-path = 'Data';
+path = 'Autismo';
 files = dir(path);
 subjects = {files(3:end).name}; %DS: 3 corresponde às 3 pastas mães que o código deve excluir
 
@@ -71,35 +71,11 @@ for i = 1:size(Subject, 2)
 
 end
 
-%% Add baseline Trigger location in samples
-
-for i = 1:size(Subject, 2)
-
-    for j = 1:size(Subject(i).Run, 2)
-
-        if ~isempty(Subject(i).Run(j).Trig)
-        
-            original_trig_samples = Subject(i).Run(j).trigSamples;
-
-            fs = Subject(i).Run(j).fBIOPAC;
-
-            Subject(i).Run(j).trigSamples = correct_trig_samples(original_trig_samples, fs);
-
-        end
-    
-    end
-
-    Run = Subject(i).Run;
-
-    save(fullfile('Clean', sprintf('%s', Run(1).ID)), 'Run', '-v7.3')
-
-end
-
 %% EDA Analysis
 
 downsample_factor = 500;
 
-path = 'E:\NarraTivAS\MRI';
+path = 'C:\NarraTivAS\Code\MRI';
 
 generate_trigs = false;
 

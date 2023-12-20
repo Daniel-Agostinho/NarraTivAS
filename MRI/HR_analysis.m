@@ -103,3 +103,20 @@ function std_error = sem(data)
     std_error = std(data)/sqrt(sample_size);
 
 end
+
+function [segments] = segment(signal, eventLocs, s)
+%% SIGNAL SEGMENTATION 
+%
+% s = desired segment size (in samples)
+%
+%%
+
+segments = NaN(length(eventLocs), s);
+if ~isempty(signal) && sum(isnan(eventLocs)) ~= length(eventLocs)
+    for i = 1:length(eventLocs)
+        if eventLocs(i)+(s-1) <= length(signal)
+            segments(i,:) = signal(eventLocs(i):eventLocs(i)+(s-1));
+        end
+    end
+end
+end

@@ -1,5 +1,5 @@
 %% Import Data
-importData('N001', 'S5');
+importData('N001', 'S8');
 
 %% Load Raw Datasets
 
@@ -9,10 +9,26 @@ files = dir(fullfile('Raw', family));
 files([files.isdir]) = [];
 
 for i = 1:length(files)
+
     data = load(fullfile('Raw', family, files(i).name));
-    F(i).Data = data.Session;
-    F(i).ID = files(i).name(1:end-4);
+    Session(i).contents = data.Session;
+    Session(i).ID = files(i).name(1:end-4);
+
 end
+
+%% Preprocessing
+
+preprocess(Session);
+
+%% Load Clean Datasets
+
+family = 'N001'; % family code
+
+load(fullfile('Clean', [family, '.mat']));
+
+%% Display session data for visual inspection
+ 
+display_session_data(filt_Family);
 
 %% EDA batch analysis
 

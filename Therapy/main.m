@@ -32,10 +32,12 @@ display_session_data(filt_Family);
 
 %% EDA batch analysis
 
-path = 'E:\NarraTivAS\Biossinais'; % Change path when changing PCs
-downsample_factor = 10; seg_size = 5; processing_opts = [0 5 .01 1];
+% path = 'E:\NarraTivAS\Biossinais'; % Change path when changing PCs
+path = 'E:\RitaCorreia_PhD\Synchrony';
+EDA_folder = 'EDA';
+downsample_factor = 0; seg_size = 5; processing_opts = [0 5 .01 1];
 
-EDA_batch_analysis(F, downsample_factor, path, true, seg_size, processing_opts)
+EDA_batch_analysis(filt_Family, downsample_factor, path, EDA_folder, true, seg_size, processing_opts);
 
 %% Open EDA Features
 

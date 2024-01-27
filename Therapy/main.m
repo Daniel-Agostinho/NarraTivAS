@@ -39,6 +39,13 @@ downsample_factor = 0; seg_size = 5; processing_opts = [0 5 .01 1];
 
 EDA_batch_analysis(filt_Family, downsample_factor, path, EDA_folder, true, seg_size, processing_opts);
 
+%% Organize Ledalab results
+
+path = 'E:\RitaCorreia_PhD\Synchrony\EDA_Results';
+family = 'N001';
+
+organize_EDA(path, family);
+
 %% Open EDA Features
 
 family = 'N001'; % family code

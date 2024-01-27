@@ -1,6 +1,12 @@
-function organize_EDA(family)
+function organize_EDA(path, family)
+%% Organize EDA metrics from Ledalab result files
+%
+% INPUTS:
+%
+% path = path of Ledalab EDA results
+% family = string with family code
 
-EDA_files = dir(fullfile('EDA_Results', family));
+EDA_files = dir(fullfile(path, family));
 EDA_files([EDA_files.isdir]) = [];
 EDA_files(contains({EDA_files.name}, "batchmode_protocol")) = [];
 
@@ -8,9 +14,9 @@ session_pat = 'S' + digitsPattern(1);
 session_ID = extract({EDA_files(:).name}, session_pat);
 session_ID = unique(session_ID);
 
-ID_pat = '_' + lettersPattern(1) + '_';
+ID_pat = '_' + (lettersPattern(1) | alphanumericsPattern(2)) + '_era';
 IDs = extract({EDA_files(:).name}, ID_pat);
-IDs = unique(IDs); IDs = erase(IDs, '_');
+IDs = unique(IDs); IDs = erase(IDs, '_'); IDs = erase(IDs, 'era');
 
 for i = 1:length(IDs)
     for j = 1:length(session_ID)
@@ -18,7 +24,7 @@ for i = 1:length(IDs)
         file_idx = contains({EDA_files(:).name}, pat);
         
         if sum(file_idx ~= 0)
-            EDA = load(fullfile('EDA_Results', family, EDA_files(file_idx).name));
+            EDA = load(fullfile(path, family, EDA_files(file_idx).name));
     
             flds = fieldnames(EDA.results.CDA);
             for k = 1:length(flds)

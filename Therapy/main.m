@@ -18,7 +18,7 @@ end
 
 %% Preprocessing
 
-preprocess(Session);
+preprocess(Session, 1);
 
 %% Load Clean Datasets
 
@@ -34,14 +34,14 @@ display_session_data(filt_Family);
 
 % path = 'E:\NarraTivAS\Biossinais'; % Change path when changing PCs
 path = 'E:\RitaCorreia_PhD\Synchrony';
-EDA_folder = 'EDA';
-downsample_factor = 0; seg_size = 5; processing_opts = [0 5 .01 1];
+EDA_folder = 'EDA_180s'; save_folder = '180s_window';
+downsample_factor = 0; seg_size = 90; processing_opts = [0 180 .01 1];
 
-EDA_batch_analysis(filt_Family, downsample_factor, path, EDA_folder, true, seg_size, processing_opts);
+EDA_batch_analysis(filt_Family, downsample_factor, path, EDA_folder, save_folder, true, seg_size, processing_opts);
 
 %% Organize Ledalab results
 
-path = 'E:\RitaCorreia_PhD\Synchrony\EDA_Results';
+path = 'E:\RitaCorreia_PhD\Synchrony\EDA_Results\180s_window';
 family = 'N001';
 
 organize_EDA(path, family);

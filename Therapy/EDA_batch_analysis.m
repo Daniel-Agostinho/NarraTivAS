@@ -1,4 +1,4 @@
-function EDA_batch_analysis(Family, downsample_factor, path, EDA_folder, generate_trigs, seg_size, processing_opts)
+function EDA_batch_analysis(Family, downsample_factor, path, EDA_folder, save_folder, generate_trigs, seg_size, processing_opts)
 %% EDA data batch analysis
 %
 % Family = Structure with family data
@@ -6,8 +6,9 @@ function EDA_batch_analysis(Family, downsample_factor, path, EDA_folder, generat
 % path = main path of experiment analysis
 % EDA_folder = name of folder where to save organized EDA structure to
 % input Ledalab
+% save_folder = Name of folder where to save Ledalab results
 % generate_trigs = true to generate evenly spaced triggers
-% seg_size = segments' size to input gen_trigs
+% seg_size = segments' size to input gen_trigs (in seconds)
 % processing_opts = input options matrix for Ledalab ([1 5 .01 1] - exports 
 % the event-related data (for a response window of 1 to 5 sec after each 
 % marker, with an SCR amplitude threshold of .01 muS) to .mat file 
@@ -65,10 +66,10 @@ for i = 1:size(Family, 2) % Iterates over sessions
     end
 end
 
-if not(isfolder(fullfile(path, 'EDA_Results', family_ID)))
-    mkdir(fullfile(path, 'EDA_Results', family_ID));
+if not(isfolder(fullfile(path, 'EDA_Results', save_folder, family_ID)))
+    mkdir(fullfile(path, 'EDA_Results', save_folder, family_ID));
 end
-cd(fullfile(path, 'EDA_Results', family_ID))
+cd(fullfile(path, 'EDA_Results', save_folder, family_ID))
 Ledalab(fullfile(path, EDA_folder, 'EDA_new'), 'open', 'mat', 'downsample', downsample_factor, 'analyze', 'CDA', 'optimize', 6, 'export_era', processing_opts);
 
 end

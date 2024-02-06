@@ -1,4 +1,4 @@
-function preprocess(Family)
+function preprocess(Family, new_EDA_fs)
 
 filt_Family = Family;
 
@@ -14,7 +14,7 @@ for i = 1:size(Family, 2) % for each session
         corrupted_idx = logical(corrupted_idx);
     
         % EDA preprocessing
-        [filt_Family(i).contents.Data(j).EDA, filt_Family(i).contents.Data(j).t, filt_Family(i).contents.fs_EDA] = filter_EDA(Family(i).contents.Data(j).EDA, Family(i).contents.Data(j).t, Family(i).contents.fs);
+        [filt_Family(i).contents.Data(j).EDA, filt_Family(i).contents.Data(j).t, filt_Family(i).contents.fs_EDA] = filter_EDA(Family(i).contents.Data(j).EDA, Family(i).contents.Data(j).t, Family(i).contents.fs, new_EDA_fs);
 
          %% Exceptions
 
@@ -66,7 +66,7 @@ save(fullfile('Clean', sprintf('%s', filt_Family(1).ID(1:end-3))), 'filt_Family'
 
 end
 
-function [filt_signal, new_time, new_fs] = filter_EDA(signal, time, fs)
+function [filt_signal, new_time, new_fs] = filter_EDA(signal, time, fs, new_fs)
 %%  Smooth filtering and downsampling for Electrodermal Activity
 %
 % INPUTS:
@@ -84,11 +84,7 @@ win_length = 2*fs;
 
 smooth_signal = moving_average(win_length, signal);
 
-if fs == 10
-    downsample_factor = 10;
-elseif fs == 1000
-    downsample_factor = 100;
-end
+downsample_factor = fs/new_fs;
 
 filt_signal = downsample(smooth_signal, downsample_factor);
 

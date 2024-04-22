@@ -53,6 +53,8 @@ public class GameController : MonoBehaviour
     public static int[][] playerOptions;
     public int[][] playerScores;
 
+    public float timer = 5.0f;
+
     // Start is called before the first frame update
     IEnumerator Start()
     {
@@ -92,7 +94,7 @@ public class GameController : MonoBehaviour
     {
         Introduction.SetActive(true);
 
-        yield return new WaitForSeconds(5);
+        yield return new WaitForSeconds(1);
 
         yield return StartCoroutine("DisplayScoreMatrix");
     }
@@ -101,13 +103,14 @@ public class GameController : MonoBehaviour
     {
         ScoreMatrix.SetActive(true);
 
-        yield return new WaitForSeconds(5);
+        yield return new WaitForSeconds(1);
 
         DisplayQuestion();
     }
 
     public void DisplayQuestion()
     {
+        ScoreMatrix.SetActive(false);
         Dilemma.SetActive(true);
     }
 
@@ -167,62 +170,68 @@ public class GameController : MonoBehaviour
         {
             playerScores[currentQuestion] = scoreMatrix[playerOptions[currentQuestion][0], playerOptions[currentQuestion][1]];
 
-            ShowResults();
+            StartCoroutine(ShowResults());
 
-            if (currentQuestion < data.questions.Length - 1)
-            {
-                currentPlayer = 0;
-                currentQuestion += 1;
-
-                ChangePlayerName();
-                ChangeQuestionScreen();
-                DisplayQuestion();
-            }
-            else
-            {
-                Dilemma.SetActive(false);
-                ScoreMatrix.SetActive(true);
-
-                // ADD HIGHLIGHT FOR RESULTS
-            }
+            
         }
     }
 
-    IEnumerator ShowResults()
+    public IEnumerator ShowResults()
     {
         Matrix_Text.enabled = false;
         Round_Indicator.enabled = true;
+        Dilemma.SetActive(false);
         ScoreMatrix.SetActive(true);
         ResultsScreen.SetActive(true);
 
         Player1_Result.text = data.player1.name + " - " + playerScores[currentQuestion][0].ToString();
         Player2_Result.text = data.player2.name + " - " + playerScores[currentQuestion][1].ToString();
 
-        if (playerOptions[currentQuestion][0] == 0 & playerOptions[currentQuestion][1] == 0)
+        if (playerOptions[currentQuestion][0] == 0 && playerOptions[currentQuestion][1] == 0)
         {
             Mask_Option1_P1.enabled = false;
             Mask_Option1_P2.enabled = false;
             Mask_11.enabled = false;
         }
-        else if (playerOptions[currentQuestion][0] == 0 & playerOptions[currentQuestion][1] == 1)
+        else if (playerOptions[currentQuestion][0] == 0 && playerOptions[currentQuestion][1] == 1)
         {
             Mask_Option1_P1.enabled = false;
             Mask_Option2_P2.enabled = false;
             Mask_12.enabled = false;
         }
-        else if (playerOptions[currentQuestion][0] == 1 & playerOptions[currentQuestion][1] == 0)
+        else if (playerOptions[currentQuestion][0] == 1 && playerOptions[currentQuestion][1] == 0)
         {
             Mask_Option2_P1.enabled = false;
             Mask_Option1_P2.enabled = false;
             Mask_21.enabled = false;
         }
-        else if (playerOptions[currentQuestion][0] == 1 & playerOptions[currentQuestion][1] == 1)
+        else if (playerOptions[currentQuestion][0] == 1 && playerOptions[currentQuestion][1] == 1)
         {
             Mask_Option2_P1.enabled = false;
             Mask_Option2_P2.enabled = false;
             Mask_22.enabled = false;
         }
+        Debug.Log("Mostrar matriz.");
 
         yield return new WaitForSeconds(5);
+
+        Debug.Log("Mudar questão.");
+
+        if (currentQuestion < data.questions.Length - 1)
+        {
+            currentPlayer = 0;
+            currentQuestion += 1;
+
+            ChangePlayerName();
+            ChangeQuestionScreen();
+            DisplayQuestion();
+        }
+        else
+        {
+            Dilemma.SetActive(false);
+            ScoreMatrix.SetActive(true);
+
+            // ADD HIGHLIGHT FOR RESULTS
+        }
     }
 }

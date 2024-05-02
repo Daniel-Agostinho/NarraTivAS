@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
+using UnityEngine.Networking;
 using static JSON_Reader;
 
 public class GameController : MonoBehaviour
@@ -13,6 +14,7 @@ public class GameController : MonoBehaviour
     public GameObject ScoreMatrix;
     public GameObject ResultsScreen;
     public GameObject Dilemma;
+    public GameObject GeneralScores;
 
     public TextMeshProUGUI Matrix_Text;
     public TextMeshProUGUI Matrix_P1_Option1;
@@ -28,6 +30,8 @@ public class GameController : MonoBehaviour
     public TextMeshProUGUI Matrix_22_P1;
     public TextMeshProUGUI Matrix_22_P2;
 
+    public Button ScoreMatrix_Button;
+
     public TextMeshProUGUI Player1_Result;
     public TextMeshProUGUI Player2_Result;
     public Image Mask_Option1_P1;
@@ -38,6 +42,13 @@ public class GameController : MonoBehaviour
     public Image Mask_12;
     public Image Mask_21;
     public Image Mask_22;
+    public Image Results_Interest_P1;
+    public Image Results_Interest_P2;
+
+    public TextMeshProUGUI Player1_GeneralScore;
+    public TextMeshProUGUI Player2_GeneralScore;
+    public Image GeneralScore_Interest_P1;
+    public Image GeneralScore_Interest_P2;
 
     public TextMeshProUGUI Player_Name;
     public TextMeshProUGUI Round_Indicator;
@@ -53,15 +64,19 @@ public class GameController : MonoBehaviour
     public static int[][] playerOptions;
     public int[][] playerScores;
 
+    public int generalScore_Player1 = 0;
+    public int generalScore_Player2 = 0;
+
     public float timer = 5.0f;
 
     // Start is called before the first frame update
-    IEnumerator Start()
+    void Start()
     {
         Dilemma.SetActive(false);
         Introduction.SetActive(false);
         ScoreMatrix.SetActive(false);
         ResultsScreen.SetActive(false);
+        GeneralScores.SetActive(false);
 
         data = Read();
 
@@ -84,33 +99,32 @@ public class GameController : MonoBehaviour
         Option_1_text.text = data.game.option1;
         Option_2_text.text = data.game.option2;
 
+        StartCoroutine(LoadInterest(data.player1.interest_picture, Results_Interest_P1));
+        StartCoroutine(LoadInterest(data.player2.interest_picture, Results_Interest_P2));
+        StartCoroutine(LoadInterest(data.player1.interest_picture, GeneralScore_Interest_P1));
+        StartCoroutine(LoadInterest(data.player2.interest_picture, GeneralScore_Interest_P2));
+
         ChangePlayerName();
         ChangeQuestionScreen();
 
-        yield return StartCoroutine("DisplayIntroduction");
+        DisplayIntroduction();
     }
 
-    IEnumerator DisplayIntroduction()
+    public void DisplayIntroduction()
     {
+        Round_Indicator.enabled = false;
         Introduction.SetActive(true);
-
-        yield return new WaitForSeconds(1);
-
-        yield return StartCoroutine("DisplayScoreMatrix");
     }
 
-    IEnumerator DisplayScoreMatrix()
+    public void DisplayScoreMatrix()
     {
         ScoreMatrix.SetActive(true);
-
-        yield return new WaitForSeconds(1);
-
-        DisplayQuestion();
     }
 
     public void DisplayQuestion()
     {
         ScoreMatrix.SetActive(false);
+        Round_Indicator.enabled = true;
         Dilemma.SetActive(true);
     }
 
@@ -130,10 +144,12 @@ public class GameController : MonoBehaviour
         if (currentPlayer == 0)
         {
             Player_Name.text = data.player1.name;
+            Player_Name.color = new Color32(72, 143, 6, 255);
         }
         else if (currentPlayer == 1)
         {
             Player_Name.text = data.player2.name;
+            Player_Name.color = new Color32(22, 116, 243, 255);
         }
         
     }
@@ -179,13 +195,19 @@ public class GameController : MonoBehaviour
     public IEnumerator ShowResults()
     {
         Matrix_Text.enabled = false;
-        Round_Indicator.enabled = true;
+        ScoreMatrix_Button.gameObject.SetActive(false);
         Dilemma.SetActive(false);
         ScoreMatrix.SetActive(true);
         ResultsScreen.SetActive(true);
 
         Player1_Result.text = data.player1.name + " - " + playerScores[currentQuestion][0].ToString();
         Player2_Result.text = data.player2.name + " - " + playerScores[currentQuestion][1].ToString();
+
+        generalScore_Player1 += playerScores[currentQuestion][0];
+        generalScore_Player2 += playerScores[currentQuestion][1];
+
+        Player1_GeneralScore.text = data.player1.name + " - " + generalScore_Player1;
+        Player2_GeneralScore.text = data.player2.name + " - " + generalScore_Player2;
 
         if (playerOptions[currentQuestion][0] == 0 && playerOptions[currentQuestion][1] == 0)
         {
@@ -211,11 +233,27 @@ public class GameController : MonoBehaviour
             Mask_Option2_P2.enabled = false;
             Mask_22.enabled = false;
         }
-        Debug.Log("Mostrar matriz.");
 
         yield return new WaitForSeconds(5);
 
-        Debug.Log("Mudar questão.");
+        Mask_Option1_P1.enabled = true;
+        Mask_Option1_P2.enabled = true;
+        Mask_11.enabled = true;
+        Mask_Option1_P1.enabled = true;
+        Mask_Option2_P2.enabled = true;
+        Mask_12.enabled = true;
+        Mask_Option2_P1.enabled = true;
+        Mask_Option1_P2.enabled = true;
+        Mask_21.enabled = true;
+        Mask_Option2_P1.enabled = true;
+        Mask_Option2_P2.enabled = true;
+        Mask_22.enabled = true;
+
+        GeneralScores.SetActive(true);
+
+        yield return new WaitForSeconds(5);
+
+        GeneralScores.SetActive(false);
 
         if (currentQuestion < data.questions.Length - 1)
         {
@@ -232,6 +270,26 @@ public class GameController : MonoBehaviour
             ScoreMatrix.SetActive(true);
 
             // ADD HIGHLIGHT FOR RESULTS
+        }
+    }
+
+    IEnumerator LoadInterest(string link, Image image)
+    {
+        UnityWebRequest request = UnityWebRequestTexture.GetTexture(link);
+        yield return request.SendWebRequest();
+
+        if (request.result == UnityWebRequest.Result.ConnectionError || request.result == UnityWebRequest.Result.ProtocolError)
+        {
+            Debug.Log(request.error);
+        }
+        else
+        {
+            Texture2D myTexture = ((DownloadHandlerTexture)request.downloadHandler).texture;
+            Sprite newSprite = Sprite.Create(myTexture, new Rect(0, 0, myTexture.width, myTexture.height), new Vector2(0.5f, 0.5f));
+
+            image.sprite = newSprite;
+
+            Debug.Log("LoadInterest correu.");
         }
     }
 }

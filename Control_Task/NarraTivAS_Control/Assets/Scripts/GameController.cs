@@ -15,6 +15,7 @@ public class GameController : MonoBehaviour
     public GameObject ResultsScreen;
     public GameObject Dilemma;
     public GameObject GeneralScores;
+    public GameObject ChangePlayerScreen;
 
     public TextMeshProUGUI Matrix_Text;
     public TextMeshProUGUI Matrix_P1_Option1;
@@ -53,13 +54,17 @@ public class GameController : MonoBehaviour
     public TextMeshProUGUI Player_Name;
     public TextMeshProUGUI Round_Indicator;
     public TextMeshProUGUI Dilemma_Text;
-    public TextMeshProUGUI Option_1_text;
-    public TextMeshProUGUI Option_2_text;
+    public TextMeshProUGUI Option_L_text;
+    public TextMeshProUGUI Option_R_text;
+
+    public static int leftOption;
+    public static int rightOption;
 
     public int[,][] scoreMatrix = new int[2,2][];
 
     public static int currentPlayer = 0;
     public static int currentQuestion = 0;
+    public static int changeRound = 0;
 
     public static int[][] playerOptions;
     public int[][] playerScores;
@@ -96,14 +101,17 @@ public class GameController : MonoBehaviour
         playerOptions = new int[data.questions.Length][];
         playerScores = new int[data.questions.Length][];
 
-        Option_1_text.text = data.game.option1;
-        Option_2_text.text = data.game.option2;
+        RandomizeOptions();
+
+        // Option_1_text.text = data.game.option1;
+        // Option_2_text.text = data.game.option2;
 
         StartCoroutine(LoadInterest(data.player1.interest_picture, Results_Interest_P1));
         StartCoroutine(LoadInterest(data.player2.interest_picture, Results_Interest_P2));
         StartCoroutine(LoadInterest(data.player1.interest_picture, GeneralScore_Interest_P1));
         StartCoroutine(LoadInterest(data.player2.interest_picture, GeneralScore_Interest_P2));
 
+        RandomizePlayer();
         ChangePlayerName();
         ChangeQuestionScreen();
 
@@ -137,6 +145,36 @@ public class GameController : MonoBehaviour
 
         playerOptions[currentQuestion] = new int[2];
         playerScores[currentQuestion] = new int[2];
+    }
+
+    public void RandomizePlayer()
+    {
+        var random = new System.Random();
+
+        currentPlayer = random.Next(2);
+    }
+
+    public void RandomizeOptions()
+    {
+        var random = new System.Random();
+
+        leftOption = random.Next(2);
+
+        if (leftOption == 0)
+        {
+
+            rightOption = 1;
+
+            Option_L_text.text = data.game.option1;
+            Option_R_text.text = data.game.option2;
+        }
+        else if (leftOption == 1)
+        {
+            rightOption = 0;
+
+            Option_L_text.text = data.game.option2;
+            Option_R_text.text = data.game.option1;
+        }
     }
 
     public void ChangePlayerName()
@@ -175,20 +213,29 @@ public class GameController : MonoBehaviour
 
     public void ChangePlayer()
     {
-        if (currentPlayer == 0)
+        if (changeRound == 0)
         {
-            currentPlayer = 1;
+            if (currentPlayer == 0)
+            {
+                currentPlayer = 1;
+            }
+            else if (currentPlayer == 1)
+            {
+                currentPlayer = 0;
+            }
 
+            changeRound = 1;
+            RandomizeOptions();
             ChangePlayerName();
             DisplayQuestion();
         }
-        else if (currentPlayer == 1)
+        else if (changeRound == 1)
         {
             playerScores[currentQuestion] = scoreMatrix[playerOptions[currentQuestion][0], playerOptions[currentQuestion][1]];
 
-            StartCoroutine(ShowResults());
+            changeRound = 0;
 
-            
+            StartCoroutine(ShowResults());
         }
     }
 
@@ -234,7 +281,7 @@ public class GameController : MonoBehaviour
             Mask_22.enabled = false;
         }
 
-        yield return new WaitForSeconds(5);
+        yield return new WaitForSeconds(10);
 
         Mask_Option1_P1.enabled = true;
         Mask_Option1_P2.enabled = true;
@@ -251,15 +298,17 @@ public class GameController : MonoBehaviour
 
         GeneralScores.SetActive(true);
 
-        yield return new WaitForSeconds(5);
+        yield return new WaitForSeconds(10);
 
         GeneralScores.SetActive(false);
 
         if (currentQuestion < data.questions.Length - 1)
         {
-            currentPlayer = 0;
+            RandomizePlayer();
+            
             currentQuestion += 1;
-
+            
+            RandomizeOptions();
             ChangePlayerName();
             ChangeQuestionScreen();
             DisplayQuestion();
@@ -268,8 +317,6 @@ public class GameController : MonoBehaviour
         {
             Dilemma.SetActive(false);
             ScoreMatrix.SetActive(true);
-
-            // ADD HIGHLIGHT FOR RESULTS
         }
     }
 
@@ -288,8 +335,6 @@ public class GameController : MonoBehaviour
             Sprite newSprite = Sprite.Create(myTexture, new Rect(0, 0, myTexture.width, myTexture.height), new Vector2(0.5f, 0.5f));
 
             image.sprite = newSprite;
-
-            Debug.Log("LoadInterest correu.");
         }
     }
 }

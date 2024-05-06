@@ -14,13 +14,13 @@ public class ButtonsManager : MonoBehaviour, IPointerUpHandler
     {
         if (gameObject.name.Equals("Option_1"))
         {
-            GameController.playerOptions[GameController.currentQuestion][GameController.currentPlayer] = 0;
+            GameController.playerOptions[GameController.currentQuestion][GameController.currentPlayer] = GameController.leftOption;
             
             GC.ChangePlayer();
         }
         else if (gameObject.name.Equals("Option_2"))
         {
-            GameController.playerOptions[GameController.currentQuestion][GameController.currentPlayer] = 1;
+            GameController.playerOptions[GameController.currentQuestion][GameController.currentPlayer] = GameController.rightOption;
 
             GC.ChangePlayer();
         }

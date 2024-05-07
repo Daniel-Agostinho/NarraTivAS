@@ -16,10 +16,15 @@ public class GameController : MonoBehaviour
     public GameObject Dilemma;
     public GameObject GeneralScores;
     public GameObject ChangePlayerScreen;
+    public GameObject ShowScoresScreen;
+
+    public TextMeshProUGUI PlayerName_ChangePlayerScreen;
 
     public TextMeshProUGUI Matrix_Text;
+    public TextMeshProUGUI Matrix_Player1;
     public TextMeshProUGUI Matrix_P1_Option1;
     public TextMeshProUGUI Matrix_P1_Option2;
+    public TextMeshProUGUI Matrix_Player2;
     public TextMeshProUGUI Matrix_P2_Option1;
     public TextMeshProUGUI Matrix_P2_Option2;
     public TextMeshProUGUI Matrix_11_P1;
@@ -82,11 +87,15 @@ public class GameController : MonoBehaviour
         ScoreMatrix.SetActive(false);
         ResultsScreen.SetActive(false);
         GeneralScores.SetActive(false);
+        ChangePlayerScreen.SetActive(false);
+        ShowScoresScreen.SetActive(false);
 
         data = Read();
 
         BuildScoreMatrix();
 
+        Matrix_Player1.text = data.player1.name;
+        Matrix_Player2.text = data.player2.name;
         Matrix_P1_Option1.text = Matrix_P2_Option1.text = data.game.option1;
         Matrix_P1_Option2.text = Matrix_P2_Option2.text = data.game.option2;
         Matrix_11_P1.text = data.game.scorematrix_11_p1.ToString();
@@ -102,9 +111,6 @@ public class GameController : MonoBehaviour
         playerScores = new int[data.questions.Length][];
 
         RandomizeOptions();
-
-        // Option_1_text.text = data.game.option1;
-        // Option_2_text.text = data.game.option2;
 
         StartCoroutine(LoadInterest(data.player1.interest_picture, Results_Interest_P1));
         StartCoroutine(LoadInterest(data.player2.interest_picture, Results_Interest_P2));
@@ -129,9 +135,15 @@ public class GameController : MonoBehaviour
         ScoreMatrix.SetActive(true);
     }
 
+    public void DisplayChangePlayerScreen()
+    {
+        ChangePlayerScreen.SetActive(true);
+    }
+
     public void DisplayQuestion()
     {
         ScoreMatrix.SetActive(false);
+        ChangePlayerScreen.SetActive(false);
         Round_Indicator.enabled = true;
         Dilemma.SetActive(true);
     }
@@ -183,11 +195,17 @@ public class GameController : MonoBehaviour
         {
             Player_Name.text = data.player1.name;
             Player_Name.color = new Color32(72, 143, 6, 255);
+
+            PlayerName_ChangePlayerScreen.text = data.player1.name;
+            PlayerName_ChangePlayerScreen.color = new Color32(72, 143, 6, 255);
         }
         else if (currentPlayer == 1)
         {
             Player_Name.text = data.player2.name;
             Player_Name.color = new Color32(22, 116, 243, 255);
+
+            PlayerName_ChangePlayerScreen.text = data.player2.name;
+            PlayerName_ChangePlayerScreen.color = new Color32(22, 116, 243, 255);
         }
         
     }
@@ -227,7 +245,7 @@ public class GameController : MonoBehaviour
             changeRound = 1;
             RandomizeOptions();
             ChangePlayerName();
-            DisplayQuestion();
+            DisplayChangePlayerScreen();
         }
         else if (changeRound == 1)
         {
@@ -235,8 +253,15 @@ public class GameController : MonoBehaviour
 
             changeRound = 0;
 
-            StartCoroutine(ShowResults());
+            ShowScoresScreen.SetActive(true);
+
+            // StartCoroutine(ShowResults());
         }
+    }
+
+    public void StartShowResults()
+    {
+        StartCoroutine(ShowResults());
     }
 
     public IEnumerator ShowResults()
@@ -244,6 +269,7 @@ public class GameController : MonoBehaviour
         Matrix_Text.enabled = false;
         ScoreMatrix_Button.gameObject.SetActive(false);
         Dilemma.SetActive(false);
+        ShowScoresScreen.SetActive(false);
         ScoreMatrix.SetActive(true);
         ResultsScreen.SetActive(true);
 
@@ -311,7 +337,8 @@ public class GameController : MonoBehaviour
             RandomizeOptions();
             ChangePlayerName();
             ChangeQuestionScreen();
-            DisplayQuestion();
+            DisplayChangePlayerScreen();
+            // DisplayQuestion();
         }
         else
         {

@@ -1,5 +1,7 @@
 using UnityEngine;
 using System.IO;
+using UnityEngine.Networking;
+using System.Collections;
 
 public class JSON_Reader
 {
@@ -64,7 +66,7 @@ public class JSON_Reader
         public int session;
     }
 
-    private static string jsonData = JSON_Loader();
+    private static string jsonData = "";
 
     public static JSON_Data Read()
     {
@@ -82,6 +84,7 @@ public class JSON_Reader
         return data;
     }
 
+/*
     private static string JSON_Loader()
     {
         string jsonData = "";
@@ -100,5 +103,28 @@ public class JSON_Reader
         }
 
         return jsonData;
+    }
+    */
+
+    public static IEnumerator JSON_Loader(string URI)
+    {
+        using (UnityWebRequest webRequest = UnityWebRequest.Get(URI))
+        {
+            // Request and wait for the desired page
+            yield return webRequest.SendWebRequest();
+
+            string[] pages = URI.Split('/');
+            int page = pages.Length - 1;
+
+            if (webRequest.result == UnityWebRequest.Result.ConnectionError)
+            {
+                Debug.Log(pages[page] + ": Error: " + webRequest.error);
+            }
+            else
+            {
+                Debug.Log(pages[page] + ":\nReceived: " + webRequest.downloadHandler.text);
+                jsonData = webRequest.downloadHandler.text;
+            }
+        }
     }
 }

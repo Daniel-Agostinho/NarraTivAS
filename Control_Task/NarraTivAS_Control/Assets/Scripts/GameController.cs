@@ -5,10 +5,30 @@ using UnityEngine;
 using UnityEngine.UI;
 using UnityEngine.Networking;
 using static JSON_Reader;
+using System.IO;
+using System;
 
 public class GameController : MonoBehaviour
 {
     public static JSON_Data data;
+
+    public StreamWriter log_data;
+    public StreamWriter devices_log_data;
+
+    private string devices_log_name;
+    private string devices_log_path;
+
+    private string logfile_name;
+    private string logfile_path;
+
+    private string header;
+
+    public static bool triggers = false;
+    private float trigger;
+    private float question_trigger;
+    private float next_player_trigger;
+    public static float left_option_trigger;
+    public static float right_option_trigger;
 
     public GameObject Introduction;
     public GameObject ScoreMatrix;
@@ -77,10 +97,54 @@ public class GameController : MonoBehaviour
     public int generalScore_Player1 = 0;
     public int generalScore_Player2 = 0;
 
-    public float timer = 5.0f;
+    public static string URI = "";
+
+    private void Awake()
+    {
+        URI = "https://www.neurohab.pt/narrativas/match/" + ReadInputText.match_ID;
+
+        // Devices log
+        devices_log_name = "devices_" + ReadInputText.family_ID + "_" + ReadInputText.player1_ID + "_" + ReadInputText.player2_ID + "_M" + ReadInputText.match_ID + ".txt";
+
+        // Log file path
+        logfile_name = ReadInputText.family_ID + "_" + ReadInputText.player1_ID + "_" + ReadInputText.player2_ID + "_M" + ReadInputText.match_ID + ".txt";
+        
+        // Windows path
+        devices_log_path = "E:/NarraTivAS/Control_Task/NarraTivAS_Control/logfiles/" + devices_log_name;
+        logfile_path = "E:/NarraTivAS/Control_Task/NarraTivAS_Control/logfiles/" + logfile_name; 
+
+        // Android path
+        // devices_log_path = Application.persistentDataPath + '/' + devices_log_name;
+        // logfile_path = Application.persistentDataPath + '/' + logfile_name;
+
+        // Create devices log file
+        devices_log_data = new StreamWriter(devices_log_path);
+        devices_log_data.AutoFlush = true;
+
+        string devices_header = "Player ID Device";
+
+        WriteStream(devices_log_data, devices_header);
+
+        string device_P1 = "P1 " + ReadInputText.player1_ID + " " + ReadInputText.device_P1;
+        string device_P2 = "P2 " + ReadInputText.player2_ID + " " + ReadInputText.device_P2;
+
+        WriteStream(devices_log_data, device_P1);
+        WriteStream(devices_log_data, device_P2);
+
+        devices_log_data.Close();
+        devices_log_data.Dispose();
+
+        // Create log file
+        log_data = new StreamWriter(logfile_path);
+        log_data.AutoFlush = true;
+
+        header = "Timestamp Triggers";
+
+        WriteStream(log_data, header);
+    }
 
     // Start is called before the first frame update
-    void Start()
+    IEnumerator Start()
     {
         Dilemma.SetActive(false);
         Introduction.SetActive(false);
@@ -89,6 +153,8 @@ public class GameController : MonoBehaviour
         GeneralScores.SetActive(false);
         ChangePlayerScreen.SetActive(false);
         ShowScoresScreen.SetActive(false);
+
+        yield return StartCoroutine(JSON_Reader.JSON_Loader(URI));
 
         data = Read();
 
@@ -121,6 +187,11 @@ public class GameController : MonoBehaviour
         ChangePlayerName();
         ChangeQuestionScreen();
 
+        trigger = 1; // Start trigger
+
+        LogData(trigger);
+        SendTriggers(trigger);
+
         DisplayIntroduction();
     }
 
@@ -128,16 +199,29 @@ public class GameController : MonoBehaviour
     {
         Round_Indicator.enabled = false;
         Introduction.SetActive(true);
+
+        trigger = 3; // Introduction trigger
+
+        LogData(trigger);
+        SendTriggers(trigger);
     }
 
     public void DisplayScoreMatrix()
     {
         ScoreMatrix.SetActive(true);
+
+        trigger = 4; // Score Matrix trigger
+
+        LogData(trigger);
+        SendTriggers(trigger);
     }
 
     public void DisplayChangePlayerScreen()
     {
         ChangePlayerScreen.SetActive(true);
+
+        LogData(next_player_trigger);
+        SendTriggers(next_player_trigger);
     }
 
     public void DisplayQuestion()
@@ -146,12 +230,17 @@ public class GameController : MonoBehaviour
         ChangePlayerScreen.SetActive(false);
         Round_Indicator.enabled = true;
         Dilemma.SetActive(true);
+
+        LogData(question_trigger);
+        SendTriggers(question_trigger);
     }
 
     public void ChangeQuestionScreen()
     {
         int currentRound = currentQuestion + 1;
-        Round_Indicator.text = "Ronda " + currentRound.ToString() + "/5";
+        int n_questions = data.questions.Length;
+
+        Round_Indicator.text = "Ronda " + currentRound.ToString() + "/" + n_questions.ToString();
 
         Dilemma_Text.text = data.questions[currentQuestion].question.text;
 
@@ -164,6 +253,17 @@ public class GameController : MonoBehaviour
         var random = new System.Random();
 
         currentPlayer = random.Next(2);
+
+        if (currentPlayer == 0)
+        {
+            question_trigger = 11;
+            next_player_trigger = 31;
+        }
+        else if (currentPlayer == 1)
+        {
+            question_trigger = 12;
+            next_player_trigger = 32;
+        }
     }
 
     public void RandomizeOptions()
@@ -177,12 +277,18 @@ public class GameController : MonoBehaviour
 
             rightOption = 1;
 
+            left_option_trigger = 21;
+            right_option_trigger = 22;
+
             Option_L_text.text = data.game.option1;
             Option_R_text.text = data.game.option2;
         }
         else if (leftOption == 1)
         {
             rightOption = 0;
+
+            left_option_trigger = 22;
+            right_option_trigger = 21;
 
             Option_L_text.text = data.game.option2;
             Option_R_text.text = data.game.option1;
@@ -236,10 +342,16 @@ public class GameController : MonoBehaviour
             if (currentPlayer == 0)
             {
                 currentPlayer = 1;
+                
+                question_trigger = 12;
+                next_player_trigger = 32;
             }
             else if (currentPlayer == 1)
             {
                 currentPlayer = 0;
+
+                question_trigger = 11;
+                next_player_trigger = 31;
             }
 
             changeRound = 1;
@@ -255,7 +367,10 @@ public class GameController : MonoBehaviour
 
             ShowScoresScreen.SetActive(true);
 
-            // StartCoroutine(ShowResults());
+            trigger = 5; // Show scores screen trigger
+
+            LogData(trigger);
+            SendTriggers(trigger);
         }
     }
 
@@ -266,6 +381,11 @@ public class GameController : MonoBehaviour
 
     public IEnumerator ShowResults()
     {
+        trigger = 6; // Scores trigger
+
+        LogData(trigger);
+        SendTriggers(trigger);
+
         Matrix_Text.enabled = false;
         ScoreMatrix_Button.gameObject.SetActive(false);
         Dilemma.SetActive(false);
@@ -324,6 +444,11 @@ public class GameController : MonoBehaviour
 
         GeneralScores.SetActive(true);
 
+        trigger = 7; // General scores trigger
+
+        LogData(trigger);
+        SendTriggers(trigger);
+
         yield return new WaitForSeconds(10);
 
         GeneralScores.SetActive(false);
@@ -338,12 +463,16 @@ public class GameController : MonoBehaviour
             ChangePlayerName();
             ChangeQuestionScreen();
             DisplayChangePlayerScreen();
-            // DisplayQuestion();
         }
         else
         {
             Dilemma.SetActive(false);
             ScoreMatrix.SetActive(true);
+
+            trigger = 2;
+
+            LogData(trigger);
+            SendTriggers(trigger);
         }
     }
 
@@ -352,6 +481,8 @@ public class GameController : MonoBehaviour
         UnityWebRequest request = UnityWebRequestTexture.GetTexture(link);
         yield return request.SendWebRequest();
 
+        Debug.Log(request.result);
+
         if (request.result == UnityWebRequest.Result.ConnectionError || request.result == UnityWebRequest.Result.ProtocolError)
         {
             Debug.Log(request.error);
@@ -359,9 +490,32 @@ public class GameController : MonoBehaviour
         else
         {
             Texture2D myTexture = ((DownloadHandlerTexture)request.downloadHandler).texture;
-            Sprite newSprite = Sprite.Create(myTexture, new Rect(0, 0, myTexture.width, myTexture.height), new Vector2(0.5f, 0.5f));
+            Sprite newSprite = Sprite.Create(myTexture, new Rect(0, 0, myTexture.width, myTexture.height), new Vector2(0.0f, 0.0f));
 
             image.sprite = newSprite;
+        }
+    }
+
+    public void LogData(float trigger)
+    {
+        string Timestamp = DateTime.Now.ToString("hh:mm:ss.ffffff");
+
+        string log_line = Timestamp + " " + trigger;
+
+        WriteStream(log_data, log_line);
+    }
+
+    private void WriteStream(StreamWriter sw, string lineContent)
+    {
+        Debug.Log(lineContent);
+        sw.WriteLine(lineContent);
+    }
+
+    public void SendTriggers(float trigger)
+    {
+        if (triggers)
+        {
+            Communication.SendTriggers(trigger.ToString());
         }
     }
 }

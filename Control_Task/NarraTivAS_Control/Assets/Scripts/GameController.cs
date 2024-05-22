@@ -1,16 +1,17 @@
 using System.Collections;
-using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 using UnityEngine.Networking;
 using static JSON_Reader;
+using static JSON_Writer;
 using System.IO;
 using System;
 
 public class GameController : MonoBehaviour
 {
-    public static JSON_Data data;
+    public static Game_Data data;
+    public static Results_Data results;
 
     public StreamWriter log_data;
     public StreamWriter devices_log_data;
@@ -94,10 +95,15 @@ public class GameController : MonoBehaviour
     public static int[][] playerOptions;
     public int[][] playerScores;
 
+    public DateTime[] question_times;
+    public static DateTime[] answer_times;
+
     public int generalScore_Player1 = 0;
     public int generalScore_Player2 = 0;
 
     public static string URI = "";
+
+    public DateTime score_timestamp;
 
     private void Awake()
     {
@@ -230,6 +236,10 @@ public class GameController : MonoBehaviour
         ChangePlayerScreen.SetActive(false);
         Round_Indicator.enabled = true;
         Dilemma.SetActive(true);
+
+        DateTime question_timestamp = DateTime.Now;
+
+        question_times[currentPlayer] = question_timestamp;
 
         LogData(question_trigger);
         SendTriggers(question_trigger);
@@ -392,6 +402,8 @@ public class GameController : MonoBehaviour
         ShowScoresScreen.SetActive(false);
         ScoreMatrix.SetActive(true);
         ResultsScreen.SetActive(true);
+        
+        score_timestamp = DateTime.Now;
 
         Player1_Result.text = data.player1.name + " - " + playerScores[currentQuestion][0].ToString();
         Player2_Result.text = data.player2.name + " - " + playerScores[currentQuestion][1].ToString();
@@ -474,6 +486,25 @@ public class GameController : MonoBehaviour
             LogData(trigger);
             SendTriggers(trigger);
         }
+    }
+
+    private void SaveResults()
+    {
+        JSON_Writer.Question question = new JSON_Writer.Question()
+        {
+            question_id = data.questions[currentQuestion].id,
+            score_time = score_timestamp,
+
+            answer_player1 = new Answer()
+            {
+                player_id = data.player1.name,
+                answer = playerOptions[currentQuestion][0] + 1,
+                question_time = question_times[0],
+                answer_time = answer_times[0],
+                score = playerScores[currentQuestion][0]
+            }
+
+    };
     }
 
     IEnumerator LoadInterest(string link, Image image)

@@ -1,5 +1,4 @@
 using UnityEngine;
-using System.IO;
 using UnityEngine.Networking;
 using System.Collections;
 
@@ -55,7 +54,7 @@ public class JSON_Reader
     }
 
     [System.Serializable]
-    public class JSON_Data
+    public class Game_Data
     {
         public int id;
         public Question[] questions;
@@ -68,10 +67,10 @@ public class JSON_Reader
 
     private static string jsonData = "";
 
-    public static JSON_Data Read()
+    public static Game_Data Read()
     {
-        // Deserialize JSON data into JSON_Data object
-        JSON_Data data = JsonUtility.FromJson<JSON_Data>(jsonData);
+        // Deserialize JSON data into Game_Data object
+        Game_Data data = JsonUtility.FromJson<Game_Data>(jsonData);
 
         // TEST
         Debug.Log("Player 1 Name: " + data.player1.name);

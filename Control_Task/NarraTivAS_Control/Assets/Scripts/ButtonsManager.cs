@@ -1,10 +1,13 @@
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.SceneManagement;
+using System;
 
 public class ButtonsManager : MonoBehaviour, IPointerUpHandler
 {
     public GameController GC;
+    
+    public DateTime answer_timestamp;
 
     void Start()
     {
@@ -13,9 +16,13 @@ public class ButtonsManager : MonoBehaviour, IPointerUpHandler
 
     public void OnPointerUp(PointerEventData pointerEventData)
     {
+        answer_timestamp = DateTime.Now;
+
         if (gameObject.name.Equals("Option_1"))
         {
             GameController.playerOptions[GameController.currentQuestion][GameController.currentPlayer] = GameController.leftOption;
+
+            GameController.answer_times[GameController.currentPlayer] = answer_timestamp;
 
             GC.LogData(GameController.left_option_trigger);
             GC.SendTriggers(GameController.left_option_trigger);
@@ -25,6 +32,8 @@ public class ButtonsManager : MonoBehaviour, IPointerUpHandler
         else if (gameObject.name.Equals("Option_2"))
         {
             GameController.playerOptions[GameController.currentQuestion][GameController.currentPlayer] = GameController.rightOption;
+
+            GameController.answer_times[GameController.currentPlayer] = answer_timestamp;
 
             GC.LogData(GameController.right_option_trigger);
             GC.SendTriggers(GameController.right_option_trigger);

@@ -105,6 +105,8 @@ public class GameController : MonoBehaviour
 
     public DateTime score_timestamp;
 
+    public JSON_Writer.Question[] question_results;
+
     private void Awake()
     {
         URI = "https://www.neurohab.pt/narrativas/match/" + ReadInputText.match_ID;
@@ -181,6 +183,11 @@ public class GameController : MonoBehaviour
 
         playerOptions = new int[data.questions.Length][];
         playerScores = new int[data.questions.Length][];
+
+        question_times = new DateTime[2];
+        answer_times = new DateTime[2];
+
+        question_results = new JSON_Writer.Question[data.questions.Length];
 
         RandomizeOptions();
 
@@ -460,6 +467,7 @@ public class GameController : MonoBehaviour
 
         LogData(trigger);
         SendTriggers(trigger);
+        SaveResults();
 
         yield return new WaitForSeconds(10);
 
@@ -485,6 +493,7 @@ public class GameController : MonoBehaviour
 
             LogData(trigger);
             SendTriggers(trigger);
+            SendToServer();
         }
     }
 
@@ -502,9 +511,32 @@ public class GameController : MonoBehaviour
                 question_time = question_times[0],
                 answer_time = answer_times[0],
                 score = playerScores[currentQuestion][0]
-            }
+            },
 
-    };
+            answer_player2 = new Answer()
+            {
+                player_id = data.player2.name,
+                answer = playerOptions[currentQuestion][1] + 1,
+                question_time = question_times[1],
+                answer_time = answer_times[1],
+                score = playerScores[currentQuestion][1]
+            }
+        };
+
+        question_results[currentQuestion] = question;
+    }
+
+    private void SendToServer()
+    {
+        Results_Data match_results = new Results_Data()
+        {
+            match_id = data.id,
+            questions = question_results,
+            total_score_player1 = generalScore_Player1,
+            total_score_player2 = generalScore_Player2
+        };
+
+        Write(match_results);
     }
 
     IEnumerator LoadInterest(string link, Image image)

@@ -11,7 +11,7 @@ using System;
 public class GameController : MonoBehaviour
 {
     public static Game_Data data;
-    public static Results_Data results;
+    //public static Results_Data results;
 
     public StreamWriter log_data;
     public StreamWriter devices_log_data;
@@ -493,7 +493,7 @@ public class GameController : MonoBehaviour
 
             LogData(trigger);
             SendTriggers(trigger);
-            SendToServer();
+            //SendToServer();
         }
     }
 
@@ -501,15 +501,16 @@ public class GameController : MonoBehaviour
     {
         JSON_Writer.Question question = new JSON_Writer.Question()
         {
+            match_id = data.id,
             question_id = data.questions[currentQuestion].id,
-            score_time = score_timestamp,
+            score_time = score_timestamp.ToString(),
 
             answer_player1 = new Answer()
             {
                 player_id = data.player1.name,
                 answer = playerOptions[currentQuestion][0] + 1,
-                question_time = question_times[0],
-                answer_time = answer_times[0],
+                question_time = question_times[0].ToString(),
+                answer_time = answer_times[0].ToString(),
                 score = playerScores[currentQuestion][0]
             },
 
@@ -517,15 +518,17 @@ public class GameController : MonoBehaviour
             {
                 player_id = data.player2.name,
                 answer = playerOptions[currentQuestion][1] + 1,
-                question_time = question_times[1],
-                answer_time = answer_times[1],
+                question_time = question_times[1].ToString(),
+                answer_time = answer_times[1].ToString(),
                 score = playerScores[currentQuestion][1]
             }
         };
 
-        question_results[currentQuestion] = question;
-    }
+        Write(question);
 
+        // question_results[currentQuestion] = question;
+    }
+    /*
     private void SendToServer()
     {
         Results_Data match_results = new Results_Data()
@@ -538,7 +541,7 @@ public class GameController : MonoBehaviour
 
         Write(match_results);
     }
-
+    */
     IEnumerator LoadInterest(string link, Image image)
     {
         UnityWebRequest request = UnityWebRequestTexture.GetTexture(link);

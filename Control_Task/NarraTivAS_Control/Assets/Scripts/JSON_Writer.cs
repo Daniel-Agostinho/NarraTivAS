@@ -1,5 +1,7 @@
 using System;
+using System.Collections;
 using UnityEngine;
+using UnityEngine.Networking;
 using System.IO;
 
 public class JSON_Writer
@@ -56,12 +58,31 @@ public class JSON_Writer
         }
     */
 
-    public static void Write(Question question)
+    public static string Write(Question question)
     {
         string jsonData = JsonUtility.ToJson(question, true);
 
         Debug.Log(jsonData);
 
         File.WriteAllText("question_data.json", jsonData);
+
+        return jsonData;
+    }
+
+    public static IEnumerator JSON_Sender(string URI, string jsonData)
+    {
+        using (UnityWebRequest webRequest = UnityWebRequest.Post(URI, jsonData, "application/json"))
+        {
+            yield return webRequest.SendWebRequest();
+
+            if (webRequest.result != UnityWebRequest.Result.Success)
+            {
+                Debug.LogError(webRequest.error);
+            }
+            else
+            {
+                Debug.Log("Question data upload complete.");
+            }
+        }
     }
 }

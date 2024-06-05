@@ -102,6 +102,7 @@ public class GameController : MonoBehaviour
     public int generalScore_Player2 = 0;
 
     public static string URI = "";
+    public static string target_URI = ""; // server URI for which to send question results
 
     public DateTime score_timestamp;
 
@@ -513,7 +514,9 @@ public class GameController : MonoBehaviour
             score_time = score_timestamp.ToString()
         };
 
-        Write(question);
+        string question_data = Write(question);
+
+        StartCoroutine(JSON_Sender(target_URI, question_data));
 
         // question_results[currentQuestion] = question;
     }

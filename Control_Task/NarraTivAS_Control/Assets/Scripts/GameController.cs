@@ -501,27 +501,16 @@ public class GameController : MonoBehaviour
     {
         JSON_Writer.Question question = new JSON_Writer.Question()
         {
-            match_id = data.id,
-            question_id = data.questions[currentQuestion].id,
-            score_time = score_timestamp.ToString(),
-
-            answer_player1 = new Answer()
-            {
-                player_id = data.player1.name,
-                answer = playerOptions[currentQuestion][0] + 1,
-                question_time = question_times[0].ToString(),
-                answer_time = answer_times[0].ToString(),
-                score = playerScores[currentQuestion][0]
-            },
-
-            answer_player2 = new Answer()
-            {
-                player_id = data.player2.name,
-                answer = playerOptions[currentQuestion][1] + 1,
-                question_time = question_times[1].ToString(),
-                answer_time = answer_times[1].ToString(),
-                score = playerScores[currentQuestion][1]
-            }
+            match_question = data.questions[currentQuestion].id,
+            question_p1_time = question_times[0].ToString(),
+            answer_p1 = playerOptions[currentQuestion][0] + 1,
+            answer_p1_time = answer_times[0].ToString(),
+            score_p1 = playerScores[currentQuestion][0],
+            question_p2_time = question_times[1].ToString(),
+            answer_p2 = playerOptions[currentQuestion][1] + 1,
+            answer_p2_time = answer_times[1].ToString(),
+            score_p2 = playerScores[currentQuestion][1],
+            score_time = score_timestamp.ToString()
         };
 
         Write(question);

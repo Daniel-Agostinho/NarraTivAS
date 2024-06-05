@@ -7,6 +7,21 @@ public class JSON_Writer
     [Serializable]
     public class Question
     {
+        public int match_question;
+        public string question_p1_time;
+        public int answer_p1;
+        public string answer_p1_time;
+        public int score_p1;
+        public string question_p2_time;
+        public int answer_p2;
+        public string answer_p2_time;
+        public int score_p2;
+        public string score_time;
+    }
+    /*
+    [Serializable]
+    public class Question
+    {
         public int match_id;
         public int question_id;
         public Answer answer_player1;
@@ -23,7 +38,7 @@ public class JSON_Writer
         public string answer_time;
         public int score;
     }
-    /*
+    
         [Serializable]
         public class Results_Data
         {

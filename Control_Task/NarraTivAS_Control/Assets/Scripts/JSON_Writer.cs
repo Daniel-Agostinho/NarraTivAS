@@ -64,7 +64,7 @@ public class JSON_Writer
 
         Debug.Log(jsonData);
 
-        File.WriteAllText("question_data.json", jsonData);
+        File.WriteAllText(Path.Combine(Application.persistentDataPath, "question_data.json"), jsonData);
 
         return jsonData;
     }

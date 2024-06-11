@@ -119,12 +119,12 @@ public class GameController : MonoBehaviour
         logfile_name = ReadInputText.family_ID + "_" + ReadInputText.player1_ID + "_" + ReadInputText.player2_ID + "_M" + ReadInputText.match_ID + ".txt";
         
         // Windows path
-        devices_log_path = "E:/NarraTivAS/Control_Task/NarraTivAS_Control/logfiles/" + devices_log_name;
-        logfile_path = "E:/NarraTivAS/Control_Task/NarraTivAS_Control/logfiles/" + logfile_name; 
+        // devices_log_path = "E:/NarraTivAS/Control_Task/NarraTivAS_Control/logfiles/" + devices_log_name;
+        // logfile_path = "E:/NarraTivAS/Control_Task/NarraTivAS_Control/logfiles/" + logfile_name; 
 
         // Android path
-        // devices_log_path = Application.persistentDataPath + '/' + devices_log_name;
-        // logfile_path = Application.persistentDataPath + '/' + logfile_name;
+        devices_log_path = Application.persistentDataPath + '/' + devices_log_name;
+        logfile_path = Application.persistentDataPath + '/' + logfile_name;
 
         // Create devices log file
         devices_log_data = new StreamWriter(devices_log_path);

@@ -95,16 +95,16 @@ public class GameController : MonoBehaviour
     public static int[][] playerOptions;
     public int[][] playerScores;
 
-    public DateTime[] question_times;
-    public static DateTime[] answer_times;
+    public string[] question_times;
+    public static string[] answer_times;
 
     public int generalScore_Player1 = 0;
     public int generalScore_Player2 = 0;
 
     public static string URI = "";
-    public static string target_URI = ""; // server URI for which to send question results
+    public static string target_URI = "https://neurohab.pt/narrativas/match_answer/"; // server URI for which to send question results
 
-    public DateTime score_timestamp;
+    public string score_timestamp;
 
     public JSON_Writer.Question[] question_results;
 
@@ -185,8 +185,8 @@ public class GameController : MonoBehaviour
         playerOptions = new int[data.questions.Length][];
         playerScores = new int[data.questions.Length][];
 
-        question_times = new DateTime[2];
-        answer_times = new DateTime[2];
+        question_times = new string[2];
+        answer_times = new string[2];
 
         question_results = new JSON_Writer.Question[data.questions.Length];
 
@@ -245,7 +245,7 @@ public class GameController : MonoBehaviour
         Round_Indicator.enabled = true;
         Dilemma.SetActive(true);
 
-        DateTime question_timestamp = DateTime.Now;
+        string question_timestamp = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss.fff");
 
         question_times[currentPlayer] = question_timestamp;
 
@@ -411,7 +411,7 @@ public class GameController : MonoBehaviour
         ScoreMatrix.SetActive(true);
         ResultsScreen.SetActive(true);
         
-        score_timestamp = DateTime.Now;
+        score_timestamp = DateTime.Now.ToString("yyyy-MM-dd hh:mm:ss.ffffff");
 
         Player1_Result.text = data.player1.name + " - " + playerScores[currentQuestion][0].ToString();
         Player2_Result.text = data.player2.name + " - " + playerScores[currentQuestion][1].ToString();
@@ -503,15 +503,15 @@ public class GameController : MonoBehaviour
         JSON_Writer.Question question = new JSON_Writer.Question()
         {
             match_question = data.questions[currentQuestion].id,
-            question_p1_time = question_times[0].ToString(),
+            question_p1_time = question_times[0],
             answer_p1 = playerOptions[currentQuestion][0] + 1,
-            answer_p1_time = answer_times[0].ToString(),
+            answer_p1_time = answer_times[0],
             score_p1 = playerScores[currentQuestion][0],
-            question_p2_time = question_times[1].ToString(),
+            question_p2_time = question_times[1],
             answer_p2 = playerOptions[currentQuestion][1] + 1,
-            answer_p2_time = answer_times[1].ToString(),
+            answer_p2_time = answer_times[1],
             score_p2 = playerScores[currentQuestion][1],
-            score_time = score_timestamp.ToString()
+            score_time = score_timestamp
         };
 
         string question_data = Write(question);

@@ -7,7 +7,7 @@ public class ButtonsManager : MonoBehaviour, IPointerUpHandler
 {
     public GameController GC;
     
-    public DateTime answer_timestamp;
+    public string answer_timestamp;
 
     void Start()
     {
@@ -16,7 +16,7 @@ public class ButtonsManager : MonoBehaviour, IPointerUpHandler
 
     public void OnPointerUp(PointerEventData pointerEventData)
     {
-        answer_timestamp = DateTime.Now;
+        answer_timestamp = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss.fff");
 
         if (gameObject.name.Equals("Option_1"))
         {

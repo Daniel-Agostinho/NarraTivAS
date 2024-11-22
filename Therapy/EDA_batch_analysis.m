@@ -17,8 +17,8 @@ function EDA_batch_analysis(Family, downsample_factor, path, EDA_folder, save_fo
 %%
 family_ID = Family(1).ID(1:4);
 
-if not(isfolder(fullfile(path, EDA_folder)))
-    mkdir(fullfile(path, EDA_folder, 'EDA_new'));
+if not(isfolder(fullfile(path, EDA_folder, family_ID)))
+    mkdir(fullfile(path, EDA_folder, family_ID));
 end
 
 files = dir(fullfile(path, EDA_folder));
@@ -58,7 +58,7 @@ for i = 1:size(Family, 2) % Iterates over sessions
                     data.event(k).userdata = [];
                 end
 
-                save_path = fullfile(path, EDA_folder, 'EDA_new', sprintf('%s_%s.mat', Family(i).ID, Family(i).contents.Data(j).ID));
+                save_path = fullfile(path, EDA_folder, family_ID, sprintf('%s_%s.mat', Family(i).ID, Family(i).contents.Data(j).ID));
                 save(save_path, 'data', '-v7.3')
                 clear data
             end
@@ -70,6 +70,6 @@ if not(isfolder(fullfile(path, 'EDA_Results', save_folder, family_ID)))
     mkdir(fullfile(path, 'EDA_Results', save_folder, family_ID));
 end
 cd(fullfile(path, 'EDA_Results', save_folder, family_ID))
-Ledalab(fullfile(path, EDA_folder, 'EDA_new'), 'open', 'mat', 'downsample', downsample_factor, 'analyze', 'CDA', 'optimize', 6, 'export_era', processing_opts);
+Ledalab(fullfile(path, EDA_folder, family_ID), 'open', 'mat', 'downsample', downsample_factor, 'analyze', 'CDA', 'optimize', 6, 'export_era', processing_opts);
 
 end

@@ -7,6 +7,8 @@ function display_session_data(Family)
 
 n_sessions = size(Family, 2);
 
+Colors = {"#7E2F8E", "#A2142F", "#77AC30", "#4DBEEE", "#EDB120"};
+
 for i = 1:n_sessions
 
     family_size = size(Family(i).contents.Data, 2);
@@ -17,7 +19,7 @@ for i = 1:n_sessions
     
         formatted_time = convert_time_format(Family(i).contents.Data(j).session_EDA_time);
 
-        ax(j) = subplot(family_size, 1, j); plot(formatted_time, Family(i).contents.Data(j).session_EDA);
+        ax(j) = subplot(family_size, 1, j); plot(formatted_time, Family(i).contents.Data(j).session_EDA, 'Color', Colors{j}, 'LineWidth', 1.5);
         xlim([formatted_time(1) formatted_time(end)]); title(Family(i).contents.Data(j).ID);
 
         clear formatted_time

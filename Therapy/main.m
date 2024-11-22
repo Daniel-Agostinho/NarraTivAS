@@ -1,9 +1,10 @@
 %% Import Data
-importData('N001', 'S8');
+
+importData('N002', 'SFU');
 
 %% Load Raw Datasets
 
-family = 'N001'; % family code
+family = 'N006'; % family code
 
 files = dir(fullfile('Raw', family));
 files([files.isdir]) = [];
@@ -22,7 +23,7 @@ preprocess(Session, 1);
 
 %% Load Clean Datasets
 
-family = 'N001'; % family code
+family = 'N002'; % family code
 
 load(fullfile('Clean', [family, '.mat']));
 
@@ -33,9 +34,11 @@ display_session_data(filt_Family);
 %% EDA batch analysis
 
 % path = 'E:\NarraTivAS\Biossinais'; % Change path when changing PCs
-path = 'E:\RitaCorreia_PhD\Synchrony';
-EDA_folder = 'EDA_180s'; save_folder = '180s_window';
-downsample_factor = 0; seg_size = 90; processing_opts = [0 180 .01 1];
+% path = 'E:\RitaCorreia_PhD\Synchrony';
+path = 'E:\NarraTivAS\Therapy';
+
+EDA_folder = 'EDA'; save_folder = [];
+downsample_factor = 0; seg_size = 30; processing_opts = [0 30 .04 1];
 
 EDA_batch_analysis(filt_Family, downsample_factor, path, EDA_folder, save_folder, true, seg_size, processing_opts);
 

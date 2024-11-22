@@ -36,7 +36,7 @@ for i = 1:size(Family, 2) % for each session
         
         end
 
-        filt_Family(i).contents.Data(j).EDA(corrupted_idx) = NaN;
+        %filt_Family(i).contents.Data(j).EDA(corrupted_idx) = NaN;
 
         % PLOT SIGNALS TO CHECK SIGNAL INTEGRITY
 

@@ -33,10 +33,15 @@ for i = 1:length(IDs)
     
             Family.(IDs{i}).Session(j).MeanEDA = EDA.results.Global.Mean;
             Family.(IDs{i}).Session(j).MaxDeflection = EDA.results.Global.MaxDeflection;
+
         end
         
+        Family.(IDs{i}).Session(j).ID = session_ID(j);
+
     end
 end
+
+Family.ID = family;
 
 if not(isfolder('EDA_Features'))
     mkdir('EDA_Features');

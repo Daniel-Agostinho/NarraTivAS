@@ -39,7 +39,7 @@ filt_Subject.Run = rmfield(filt_Subject.Run, {'tSIEMENS', 'fSIEMENS'});
 
         end
 
-        % Photoplethysmogrm
+        % Photoplethysmogram
 
         if ~isempty(filt_Subject.Run(i).PPG)
 

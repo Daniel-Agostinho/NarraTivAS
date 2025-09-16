@@ -1,4 +1,3 @@
-import copy
 import os
 import time
 import csv
@@ -55,7 +54,7 @@ class RecordingDevice:
                 self.device.close()
                 self.connected = False
                 self.recording = False
-                print(f'Ligação perdida com dispositivo {self.name}')
+                print(f'Connection Lost {self.name}')
 
         self.signal_data = None
 
@@ -117,18 +116,18 @@ class RecordingDevice:
 
         while not reconnected:
             try:
-                print(f"Reconectar o dispositivo {self.name}\n")
+                print(f"Reconnecting with device {self.name}\n")
                 self.device = BITalino(self.address, timeout=5)
                 reconnected = True
                 self.connected = True
-                print(f"Sucesso reconectou com {self.name}\n")
+                print(f"Reconnected with {self.name}\n")
 
                 if self.in_session:
                     self.start()
                     return
 
             except Exception:
-                print(f"Falhou!\nNova tentativa dentro de 2 segundos.\n")
+                print(f"Failed to reconnect!\nNew try in 2 seconds.\n")
                 time.sleep(2)
                 n_tries += 1
 

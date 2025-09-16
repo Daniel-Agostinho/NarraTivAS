@@ -123,8 +123,8 @@ class Figure:
                 new_ax = plt.Subplot(self.fig, self.signals_plots[plot_loc][i])
                 line, = new_ax.plot([], color=self.get_color(signal_name))
                 new_ax.set_title(f"{device.name} {signal_name}")
-                new_ax.set_xlabel("Tempo (s)")
-                new_ax.set_ylabel("Voltagem (mV)")
+                new_ax.set_xlabel("Time (s)")
+                new_ax.set_ylabel("Voltage (mV)")
 
                 if signal_name == "EDA":
                     new_ax.set_ylabel("micro Siemens (uS)")

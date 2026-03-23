@@ -14,7 +14,7 @@ session_pat = 'N' + digitsPattern(3) + '_' + 'S' + digitsPattern(1);
 session_ID = extract({EDA_files(:).name}, session_pat);
 session_ID = unique(session_ID);
 
-ID_pat = '_' + (lettersPattern(1) | alphanumericsPattern(2)) + '.mat';
+ID_pat = '_' + (lettersPattern(1) | alphanumericsPattern(2) | alphanumericsPattern(3)) + '.mat';
 IDs = extract({EDA_files(:).name}, ID_pat);
 IDs = unique(IDs); IDs = erase(IDs, '_'); IDs = erase(IDs, '.mat');
 
@@ -29,21 +29,25 @@ for i = 1:length(session_ID)
 
         ID_idx = strcmp({Family(session_idx).contents.Data(:).ID}, IDs(j));
         
-        if sum(file_idx ~= 0)
+        if sum(file_idx ~= 0) && sum(ID_idx ~= 0)
 
             EDA = load(fullfile(path, family, EDA_files(file_idx).name));
 
-            Family(session_idx).contents.Data(ID_idx).session_phasic = EDA.analysis.phasicData;
-            Family(session_idx).contents.Data(ID_idx).session_tonic = EDA.analysis.tonicData;
+            if isfield(EDA, 'analysis')
 
-            figure;
-            subplot(311); plot(Family(session_idx).contents.Data(ID_idx).session_EDA_time, Family(session_idx).contents.Data(ID_idx).session_EDA);
-            title('EDA'); xlabel('Time (s)'); ylabel("EDA (uS)");
-            subplot(312); plot(Family(session_idx).contents.Data(ID_idx).session_EDA_time, Family(session_idx).contents.Data(ID_idx).session_phasic);
-            title('Phasic Data'); xlabel('Time (s)'); ylabel("EDA's phasic response (uS)");
-            subplot(313); plot(Family(session_idx).contents.Data(ID_idx).session_EDA_time, Family(session_idx).contents.Data(ID_idx).session_tonic);
-            title('Tonic Data'); xlabel('Time (s)'); ylabel("EDA's tonic response (uS)");
-            sgtitle(sprintf('%s, %s', session_ID{i}, IDs{j}))
+                Family(session_idx).contents.Data(ID_idx).session_phasic = EDA.analysis.phasicData;
+                Family(session_idx).contents.Data(ID_idx).session_tonic = EDA.analysis.tonicData;
+    
+                figure;
+                subplot(311); plot(Family(session_idx).contents.Data(ID_idx).session_EDA_time, Family(session_idx).contents.Data(ID_idx).session_EDA);
+                title('EDA'); xlabel('Time (s)'); ylabel("EDA (uS)");
+                subplot(312); plot(Family(session_idx).contents.Data(ID_idx).session_EDA_time, Family(session_idx).contents.Data(ID_idx).session_phasic);
+                title('Phasic Data'); xlabel('Time (s)'); ylabel("EDA's phasic response (uS)");
+                subplot(313); plot(Family(session_idx).contents.Data(ID_idx).session_EDA_time, Family(session_idx).contents.Data(ID_idx).session_tonic);
+                title('Tonic Data'); xlabel('Time (s)'); ylabel("EDA's tonic response (uS)");
+                sgtitle(sprintf('%s, %s', session_ID{i}, IDs{j}))
+
+            end
 
         end
         

@@ -17,16 +17,28 @@ if isfile(parameters_file)
     
     Session.fs = get_parameters(parameters_file);
 
-else
-
-    Session.fs = 10;
-
 end
 
 for i = 1:size(files,1)
 
     data = readtable(fullfile('Families',family, session, files(i).name));
     Session.Data(i).EDA = data.EDA;
+
+    if ~isfield(Session, 'fs')
+
+        initial_time = Session.trigger_times(strcmp(Session.trigger_codes, '0'));
+        final_time = Session.trigger_times(strcmp(Session.trigger_codes, '2'));
+    
+        elapsed_time = final_time - initial_time;
+        elapsed_time = seconds(elapsed_time);
+    
+        fs = size(data, 1)/elapsed_time;
+        fs = round(fs);
+
+        Session.fs = fs;
+
+    end
+    
     Session.Data(i).t = linspace(0, length(data.EDA)/Session.fs, length(data.EDA));
     Session.Data(i).ID = upper(files(i).name(1:end-4));
 

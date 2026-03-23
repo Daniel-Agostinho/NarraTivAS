@@ -24,6 +24,11 @@ for i = 1:length(family_members)
     for j = 1:length(features)
 
         physio_change = NaN;
+        mean_session_1 = NaN;
+        std_session_1 = NaN;
+        mean_session_2 = NaN;
+        std_session_2 = NaN;
+
 
         data_session_1 = Family.(family_members{i}).Session(session_1_idx).(features{j});
         data_session_2 = Family.(family_members{i}).Session(session_2_idx).(features{j});
@@ -32,12 +37,19 @@ for i = 1:length(family_members)
     
             mean_session_1 = mean(Family.(family_members{i}).Session(session_1_idx).(features{j}), "omitmissing");
             mean_session_2 = mean(Family.(family_members{i}).Session(session_2_idx).(features{j}), "omitmissing");
+
+            std_session_1 = std(Family.(family_members{i}).Session(session_1_idx).(features{j}), "omitmissing");
+            std_session_2 = std(Family.(family_members{i}).Session(session_2_idx).(features{j}), "omitmissing");
     
             physio_change = mean_session_2 - mean_session_1;
 
         end
 
-        FamilyChange(i).(features{j}) = physio_change;
+        FamilyChange(i).(['mean_' features{j} '_' ID_session_1]) = mean_session_1;
+        FamilyChange(i).(['std_' features{j} '_' ID_session_1]) = std_session_1;
+        FamilyChange(i).(['mean_' features{j} '_' ID_session_2]) = mean_session_2;
+        FamilyChange(i).(['std_' features{j} '_' ID_session_2]) = std_session_2;
+        FamilyChange(i).([features{j} '_change']) = physio_change;
 
     end
 

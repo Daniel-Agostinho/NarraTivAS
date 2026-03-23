@@ -7,7 +7,7 @@ function display_session_data(Family)
 
 n_sessions = size(Family, 2);
 
-Colors = {"#7E2F8E", "#A2142F", "#77AC30", "#4DBEEE", "#EDB120"};
+Colors = {"#7E2F8E", "#A2142F", "#77AC30", "#4DBEEE", "#EDB120", "#D95319"};
 
 for i = 1:n_sessions
 
@@ -27,7 +27,7 @@ for i = 1:n_sessions
     
     linkaxes(ax, 'x');
 
-    saveas(gcf, fullfile('Images', 'N001', [Family(i).ID, '.fig']))
+%    saveas(gcf, fullfile('Images', 'N001', [Family(i).ID, '.fig']))
 
     clear ax
 

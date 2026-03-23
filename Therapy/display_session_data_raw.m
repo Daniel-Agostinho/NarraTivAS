@@ -27,7 +27,7 @@ for i = 1:n_sessions
     
     linkaxes(ax, 'x');
 
-    saveas(gcf, fullfile('Images', 'N001', [Family(i).ID, '.fig']))
+%    saveas(gcf, fullfile('Images', 'N001', [Family(i).ID, '.fig']))
 
     clear ax
 

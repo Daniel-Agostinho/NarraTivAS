@@ -39,7 +39,7 @@ for i = 1:size(Family, 2) % Iterates over sessions
                 data.timeoff = 0;
 
                 if generate_trigs
-                    [trig_times, trig, trig_id] = gen_trigs(Family(i).contents.fs_EDA, Family(i).contents.Data(j).session_EDA_time, seg_size);
+                    [trig_times, trig, trig_id] = gen_trigs(Family(i).contents.fs_EDA, Family(i).contents.Data(j).session_EDA_time, seg_size, Family(i).contents.Data(j).session_EDA_corrupted_idx);
                 else
                     % QUANDO TIVERMOS TRIGGERS
                     % if Subject(i).Run(j).Trig(end) == 2
